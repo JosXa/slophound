@@ -757,3 +757,247 @@ threshold = 0.72
 required = true
 criteria.true = "The actor is unknown, generic, irrelevant, or already clear from the sentence; or the sentence states a rule, a definition, a protocol requirement, or a historical result where the action matters more than who performed it (for example: the token was revoked at 10:02; requests are rejected when the header is missing; the bug was fixed in version 3.2)."
 criteria.false = "A specific person, role, team, or component performs the action, the writer knows it, and naming it would tell the reader who is responsible (for example: every sentence has to be checked, meaning the reviewer checks it; the text was drafted with AI, meaning the author drafted it)."
+
+# The rules below come from Wikipedia:Signs of AI writing (oldid 1389877657).
+# Each matches a sentence construction and leaves the word choice to Jev, so a
+# synonym the article never listed still fires.
+
+# A trailing present-participle clause after a comma that comments on the main
+# clause: ", contributing to the development of the region". The parse finds
+# every comma + participle tail; Jev keeps only the ones that interpret.
+# template.participial-tail stays as the exact bite for its listed verbs.
+# Jev calibration (jev-1.13.0): the Wikipedia examples scored 0.05-0.06; human prose in PEP 8, the Linux and Git
+# patch guides, RFC 2094 and 2020 Wikipedia articles scored 0.08-0.97, mostly above 0.3.
+[[rule]]
+id = "verb.commentary-tail"
+severity = "bark"
+message = "The sentence ends with a participle phrase that comments on the fact (\", contributing to the region's development\", \", further enhancing its significance\"). Delete the phrase. If the effect matters, state it as its own sentence with a subject and a concrete result."
+most_common_in = ["gpt", "gemini"]
+dependency = [
+  [
+    { RIGHT_ID = "verb", RIGHT_ATTRS = { TAG = "VBG", DEP = "advcl" } },
+    { LEFT_ID = "verb", REL_OP = "$--", RIGHT_ID = "comma", RIGHT_ATTRS = { ORTH = "," } },
+  ],
+]
+example = [
+  "Express trains stop here, contributing to the socio-economic development of the region.",
+  "The town lies near the capital, further enhancing its significance as a hub of activity and culture.",
+]
+acceptable = [
+  "The town lies twelve kilometres from the capital.",
+  "Express trains stop here twice a day.",
+]
+
+[rule.jev_veto]
+instructions = "`matched_text` starts a participle clause after a comma. Does that clause report a concrete action, sequence, manner, or measurable result, as opposed to interpreting the significance of the main clause?"
+threshold = 0.2
+required = true
+criteria.true = "The clause adds a concrete fact: a simultaneous or following action, a method, a quantity, or a named effect (for example: the script retries three times, sleeping two seconds between attempts; the train left at noon, arriving in Leeds at four)."
+criteria.false = "The clause tells the reader what the main clause means or why it matters, in abstract terms such as contributing to development, enhancing significance, highlighting commitment, reflecting a broader trend, or fostering community."
+
+# A verb whose object is abstract significance or a wider context instead of a
+# concrete effect: "reflects the importance of", "contributes to the broader
+# history", "has generated debate about", "forms part of the wider history".
+# Jev calibration (jev-1.13.0): the Wikipedia examples scored 0.06-0.13; human prose in PEP 8, the Linux and Git
+# patch guides, RFC 2094 and 2020 Wikipedia articles scored 0.06-0.71, mostly literal uses of discussion.
+[[rule]]
+id = "verb.significance-claim"
+severity = "bark"
+message = "The sentence claims significance or a place in a wider context (\"reflects the growing influence of\", \"contributes to the broader history of\", \"has shaped discussions about\") without saying what changed. Name the concrete effect and who observed it, or delete the claim."
+most_common_in = ["gpt", "claude"]
+dependency = [
+  [
+    { RIGHT_ID = "verb", RIGHT_ATTRS = { POS = "VERB", LEMMA = { IN = ["reflect", "highlight", "underscore", "emphasize", "emphasise", "underline", "showcase", "shape", "generate", "prompt", "spark", "fuel", "contribute", "inform", "form", "mark", "demonstrate", "illustrate", "signal", "signify", "symbolize", "symbolise", "raise", "cement", "solidify", "reinforce", "enhance", "deepen", "broaden", "attract", "draw"] } } },
+    { LEFT_ID = "verb", REL_OP = ">", RIGHT_ID = "object", RIGHT_ATTRS = { DEP = "dobj", LEMMA = { IN = ["importance", "significance", "influence", "debate", "discussion", "conversation", "reflection", "relevance", "legacy"] } } },
+  ],
+  [
+    { RIGHT_ID = "verb", RIGHT_ATTRS = { POS = "VERB", LEMMA = { IN = ["reflect", "highlight", "underscore", "emphasize", "emphasise", "underline", "showcase", "shape", "generate", "prompt", "spark", "fuel", "contribute", "inform", "form", "mark", "demonstrate", "illustrate", "signal", "signify", "symbolize", "symbolise", "raise", "cement", "solidify", "reinforce", "enhance", "deepen", "broaden", "attract", "draw"] } } },
+    { LEFT_ID = "verb", REL_OP = ">", RIGHT_ID = "object", RIGHT_ATTRS = { DEP = "dobj", POS = "NOUN" } },
+    { LEFT_ID = "object", REL_OP = ">", RIGHT_ID = "scope", RIGHT_ATTRS = { DEP = "amod", LOWER = { IN = ["broader", "wider", "larger", "growing", "ongoing", "emerging"] } } },
+  ],
+  [
+    { RIGHT_ID = "verb", RIGHT_ATTRS = { POS = "VERB", LEMMA = { IN = ["reflect", "highlight", "underscore", "emphasize", "emphasise", "underline", "showcase", "shape", "generate", "prompt", "spark", "fuel", "contribute", "inform", "form", "mark", "demonstrate", "illustrate", "signal", "signify", "symbolize", "symbolise", "raise", "cement", "solidify", "reinforce", "enhance", "deepen", "broaden", "attract", "draw"] } } },
+    { LEFT_ID = "verb", REL_OP = ">", RIGHT_ID = "prep", RIGHT_ATTRS = { DEP = "prep" } },
+    { LEFT_ID = "prep", REL_OP = ">", RIGHT_ID = "object", RIGHT_ATTRS = { DEP = "pobj", POS = "NOUN" } },
+    { LEFT_ID = "object", REL_OP = ">", RIGHT_ID = "scope", RIGHT_ATTRS = { DEP = "amod", LOWER = { IN = ["broader", "wider", "larger", "growing", "ongoing", "emerging"] } } },
+  ],
+  [
+    { RIGHT_ID = "verb", RIGHT_ATTRS = { POS = "VERB", LEMMA = { IN = ["reflect", "highlight", "underscore", "emphasize", "emphasise", "underline", "showcase", "shape", "generate", "prompt", "spark", "fuel", "contribute", "inform", "form", "mark", "demonstrate", "illustrate", "signal", "signify", "symbolize", "symbolise", "raise", "cement", "solidify", "reinforce", "enhance", "deepen", "broaden", "attract", "draw"] } } },
+    { LEFT_ID = "verb", REL_OP = ">", RIGHT_ID = "part", RIGHT_ATTRS = { DEP = "dobj", LEMMA = "part" } },
+    { LEFT_ID = "part", REL_OP = ">", RIGHT_ID = "of", RIGHT_ATTRS = { LOWER = "of" } },
+    { LEFT_ID = "of", REL_OP = ">", RIGHT_ID = "object", RIGHT_ATTRS = { DEP = "pobj" } },
+    { LEFT_ID = "object", REL_OP = ">", RIGHT_ID = "scope", RIGHT_ATTRS = { DEP = "amod", LOWER = { IN = ["broader", "wider", "larger", "growing", "ongoing", "emerging"] } } },
+  ],
+]
+example = [
+  "The continued appearance of the town in itineraries reflects the importance of the location as a route station.",
+  "It contributes to the broader history of early aviation engineering.",
+  "The phenomenon has generated debate about authenticity and consent.",
+  "The church forms part of the wider history of the parish.",
+]
+acceptable = [
+  "The town appears in four Late Antique itineraries as a route station.",
+  "The engine was copied from a French rotary design in 1916.",
+  "Also see the discussion of whether to break before binary operators.",
+  "Briefly describe the broader goal of the series.",
+]
+
+[rule.jev_veto]
+instructions = "`matched_text` is a verb with an object about importance, debate, influence, or a broader context. Does the sentence state a concrete, checkable effect or a specific named discussion?"
+threshold = 0.2
+required = true
+criteria.true = "The sentence names a concrete effect, measurement, or specific event, or it uses the words literally in a technical sense (for example: the vote ended the debate on the budget bill; the patch increases the influence of the regularization term; the pool scales to a wider range of hosts)."
+criteria.false = "The sentence asserts that something matters, reflects a trend, contributes to a broader history, or shaped discussions, without naming what changed or who said so."
+
+# A document stands in for a cited source as the grammatical subject:
+# "His personal website identifies him as", "his parliamentary biography
+# records that he served". The parse finds a reporting verb with a common-noun
+# subject; Jev decides whether that subject is a record or listing.
+# Jev calibration (jev-1.13.0): the Wikipedia examples scored 0.03-0.05; human prose in PEP 8, the Linux and Git
+# patch guides, RFC 2094 and 2020 Wikipedia articles scored no matches.
+[[rule]]
+id = "verb.source-as-subject"
+severity = "bark"
+message = "A record or listing is the subject of the claim (\"his personal website identifies him as\", \"the biography records that\"). State the fact and cite the source with a link or a footnote. The prose does not need to narrate what the source says."
+most_common_in = ["gpt"]
+dependency = [
+  [
+    { RIGHT_ID = "verb", RIGHT_ATTRS = { POS = "VERB", LEMMA = { IN = ["identify", "list", "describe", "record", "credit", "name", "characterize", "document"] } } },
+    { LEFT_ID = "verb", REL_OP = ">", RIGHT_ID = "subject", RIGHT_ATTRS = { DEP = "nsubj", POS = "NOUN" } },
+    { LEFT_ID = "verb", REL_OP = ">", RIGHT_ID = "object", RIGHT_ATTRS = { DEP = "dobj" } },
+    { LEFT_ID = "verb", REL_OP = ">", RIGHT_ID = "as", RIGHT_ATTRS = { LOWER = "as" } },
+  ],
+  [
+    { RIGHT_ID = "verb", RIGHT_ATTRS = { POS = "VERB", LEMMA = { IN = ["record", "note", "mention", "list", "state"] } } },
+    { LEFT_ID = "verb", REL_OP = ">", RIGHT_ID = "subject", RIGHT_ATTRS = { DEP = "nsubj", POS = "NOUN" } },
+    { LEFT_ID = "verb", REL_OP = ">", RIGHT_ID = "clause", RIGHT_ATTRS = { DEP = "ccomp" } },
+  ],
+]
+example = [
+  "His personal website identifies him as a retired Indian Administrative Service officer.",
+  "His institutional record also lists him as a member of the planning board.",
+  "The official biography states that he served as president of the committee.",
+]
+acceptable = [
+  "He is a retired Indian Administrative Service officer.",
+  "He served as president of the regional committee during 1996.",
+]
+
+[rule.jev_veto]
+instructions = "`matched_text` has a reporting verb whose subject is a common noun. Is the subject something other than a document, record, website, listing, or biography that the writer uses as a stand-in for a citation?"
+threshold = 0.3
+required = true
+criteria.true = "The subject is a person, a group, a program, or a piece of software doing the identifying or recording itself (for example: the parser identifies the token as a keyword; the logger records that the job failed; the committee named her as chair)."
+criteria.false = "The subject is a record, website, profile, biography, filing, register, or listing, and the sentence narrates what that source says about a person or thing."
+
+# A plural group without a name makes a claim: "modern researchers treat X as",
+# "critics praised", "several publications described". Also the passive
+# "is described in scholarship as". Extends phrase.vague-attribution from fixed
+# phrases to the construction.
+# Jev calibration (jev-1.13.0): the Wikipedia examples scored 0.18-0.33; human prose in PEP 8, the Linux and Git
+# patch guides, RFC 2094 and 2020 Wikipedia articles scored 0.43-0.93 for tools, authors named nearby, and local procedure.
+[[rule]]
+id = "verb.faceless-attribution"
+severity = "bark"
+message = "An unnamed group makes the claim (\"modern researchers treat\", \"critics praised\", \"described in scholarship as\"). Name the researchers or the publication and cite it, or state the claim without attribution if it is uncontested."
+most_common_in = ["gpt", "claude"]
+dependency = [
+  [
+    { RIGHT_ID = "verb", RIGHT_ATTRS = { POS = "VERB", LEMMA = { IN = ["argue", "say", "note", "suggest", "claim", "believe", "consider", "regard", "treat", "view", "describe", "cite", "praise", "criticize", "criticise", "question", "contend", "interpret", "characterize", "highlight", "observe"] } } },
+    { LEFT_ID = "verb", REL_OP = ">", RIGHT_ID = "subject", RIGHT_ATTRS = { DEP = "nsubj", TAG = "NNS" } },
+  ],
+  [
+    { RIGHT_ID = "verb", RIGHT_ATTRS = { TAG = "VBN", LEMMA = { IN = ["describe", "characterize", "regard", "treat", "view", "consider", "interpret", "discuss"] } } },
+    { LEFT_ID = "verb", REL_OP = ">", RIGHT_ID = "in", RIGHT_ATTRS = { LOWER = "in" } },
+    { LEFT_ID = "in", REL_OP = ">", RIGHT_ID = "source", RIGHT_ATTRS = { DEP = "pobj", POS = "NOUN" } },
+  ],
+]
+match_unless = '\bin (this|these|that|those|terms|the (next|previous|following|preceding|above|below|introduction|section))\b'
+example = [
+  "Modern researchers treat the confederacy as a fluid political formation.",
+  "Critics praised the album but questioned its length.",
+  "The confederacy is described in scholarship as a shifting coalition.",
+]
+acceptable = [
+  "Adeyemi (2004) treats the confederacy as a fluid political formation.",
+  "The album runs for 74 minutes.",
+  "The truths described in this memo result from extensive study.",
+  "The previous design was described in terms of the control-flow graph.",
+]
+
+[rule.jev_veto]
+instructions = "`matched_text` attributes a claim, opinion, or interpretation to a group or to a body of sources. Does the sentence identify who that group is, or is the subject a class of things whose behaviour is being described?"
+threshold = 0.4
+required = true
+criteria.true = "The group is identified by name, citation, or a nearby defining phrase, or the subject is software, devices, or a role in a procedure whose behaviour is stated as a fact (for example: the three reviewers named above argued for a rewrite; browsers treat the cookie as session-only)."
+criteria.false = "An unnamed group of people or sources (researchers, critics, observers, publications, scholarship, the literature) is credited with an opinion or interpretation and no source is given."
+
+# The model qualifies its own claim with instructions on how to read it:
+# "should be treated as religious tradition", "should be distinguished from
+# peer-reviewed research", "should not be confused with". Wikipedia lists the
+# first two as the mid-2026 disclaimer and the last as less reliable.
+# Jev calibration (jev-1.13.0): the Wikipedia examples scored 0.04-0.12; human prose in PEP 8, the Linux and Git
+# patch guides, RFC 2094 and 2020 Wikipedia articles scored 0.74-0.86 for operational instructions such as should be considered borrowed.
+[[rule]]
+id = "verb.usage-disclaimer"
+severity = "bark"
+message = "The text tells the reader how to take a claim (\"should be treated as\", \"should be distinguished from\", \"should not be confused with\"). State what the evidence shows and who says it. Delete the instruction."
+most_common_in = ["gpt"]
+dependency = [
+  [
+    { RIGHT_ID = "verb", RIGHT_ATTRS = { TAG = "VBN", LEMMA = { IN = ["treat", "distinguish", "confuse", "regard", "interpret", "read", "view", "understand", "take", "consider", "present"] } } },
+    { LEFT_ID = "verb", REL_OP = ">", RIGHT_ID = "modal", RIGHT_ATTRS = { LOWER = { IN = ["should", "must", "ought"] } } },
+    { LEFT_ID = "verb", REL_OP = ">", RIGHT_ID = "aux", RIGHT_ATTRS = { DEP = "auxpass" } },
+  ],
+]
+example = [
+  "Claims concerning its suspension should be treated as religious tradition.",
+  "Such interpretations should be distinguished from peer-reviewed paleoclimatic research.",
+]
+acceptable = [
+  "Peer-reviewed paleoclimatic studies date the drought to 1450.",
+  "The legend of its suspension appears in three medieval chronicles.",
+]
+
+[rule.jev_veto]
+instructions = "`matched_text` says how something should be treated, read, or distinguished. Is this an operational instruction about handling data, code, or an artifact, as opposed to a hedge about how the reader should take a claim or a source?"
+threshold = 0.3
+required = true
+criteria.true = "The sentence instructs how to handle a value, file, token, input, or configuration (for example: the token should be treated as opaque; the file must be read as UTF-8; the flag should not be confused with --force, which deletes data)."
+criteria.false = "The sentence qualifies the status of a claim, interpretation, legend, figure, or source, telling the reader how much to believe it (for example: the figure should not be treated as an exact census; these claims should be treated as tradition)."
+
+# "is associated with" and "in connection with" link a subject to something
+# without naming the relation: member, employee, founder, cause, venue.
+# Jev calibration (jev-1.13.0): the Wikipedia examples scored 0.11-0.36; human prose in PEP 8, the Linux and Git
+# patch guides, RFC 2094 and 2020 Wikipedia articles scored 0.54 for battalions associated together.
+[[rule]]
+id = "verb.vague-association"
+severity = "bark"
+message = "\"Associated with\" or \"in connection with\" links two things without saying how (\"he is associated with the orchestra\"). Name the relation: plays in, founded, taught at, was organised for, was caused by."
+most_common_in = ["gpt"]
+dependency = [
+  [
+    { RIGHT_ID = "verb", RIGHT_ATTRS = { LEMMA = "associate", TAG = "VBN" } },
+    { LEFT_ID = "verb", REL_OP = ">", RIGHT_ID = "with", RIGHT_ATTRS = { LOWER = "with" } },
+  ],
+  [
+    { RIGHT_ID = "noun", RIGHT_ATTRS = { LOWER = "connection" } },
+    { LEFT_ID = "noun", REL_OP = "<", RIGHT_ID = "in", RIGHT_ATTRS = { LOWER = "in" } },
+    { LEFT_ID = "noun", REL_OP = ">", RIGHT_ID = "with", RIGHT_ATTRS = { LOWER = { IN = ["with", "to"] } } },
+  ],
+]
+example = [
+  "He is associated with the Rajhans Orchestra, a multicultural ensemble.",
+  "The concerts were organised in connection with celebrations of the anniversary.",
+]
+acceptable = [
+  "He plays violin in the Rajhans Orchestra.",
+  "The concerts were part of the anniversary celebrations.",
+]
+
+[rule.jev_veto]
+instructions = "`matched_text` links two things with \"associated with\" or \"in connection with\". Is that link a precise relation in this context, so that a more specific verb would not help the reader?"
+threshold = 0.45
+required = true
+criteria.true = "The phrase is a defined technical or statistical relation (for example: the IAM role associated with the bucket; smoking is associated with lung cancer in the cohort; the account associated with this email address; arrested in connection with the robbery)."
+criteria.false = "The phrase hides a relation the writer could name, such as membership, employment, founding, teaching, sponsorship, or purpose (for example: he is associated with the orchestra; he became associated with musical education; the concerts were organised in connection with celebrations)."
