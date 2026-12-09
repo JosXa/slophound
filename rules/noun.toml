@@ -75,7 +75,7 @@ criteria.uncertain = "The parser-selected span is not actually a reference, its 
 # still count. These checks apply to the match, not the whole sentence.
 #
 # A rule may also have a [rule.jev_veto] table: instructions, criteria.true,
-# criteria.false, and threshold (P(yes), greater than 0.5 and at most 1). Jev
+# criteria.false, and threshold (P(yes), greater than 0 and at most 1). Jev
 # checks each matched span in its sentence automatically when a key resolves.
 # A yes at or above the threshold removes the finding. Other answers and
 # request failures keep it. Examples below test deterministic detection;

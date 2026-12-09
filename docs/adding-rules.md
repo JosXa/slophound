@@ -35,7 +35,7 @@ Cheapest layer that can separate the slop from the literal use:
 2. `template` when the shape is the signal and the content varies ("It's not X. It's Y."). Keep every wildcard bounded (`[^.!?\n]{1,60}`) so a match cannot swallow a paragraph, and anchor to a sentence start with `sentence_start = true` or `(^|(?<=[.!?] ))` when the shape only counts at the start.
 3. `punct` when the glyph is the signal. These run on the masked view where typographic characters are still original, so name them with `\u` escapes.
 
-   Regex and parser rules may use `opening_reference = true` for an advisory claim that lacks preceding visible context. The gate preserves all possible preceding referents rather than attempting noun-equality coreference. It excludes headings, lists, quotations, and metadata as candidates. See [Unclear opening references](unclear-references.md) for precise scope and known misses.
+   Regex and parser rules may use `opening_reference = true` for an advisory claim that lacks preceding visible context. The gate keeps every possible preceding referent and skips noun-equality coreference. It excludes headings, lists, quotations, and metadata as candidates. See [Unclear opening references](unclear-references.md) for precise scope and known misses.
 4. `verb`, `adj`, `noun` when the same words are fine in one grammatical role and slop in another. Before writing a DependencyMatcher pattern, look at the actual parse:
 
    ```sh
@@ -74,7 +74,7 @@ criteria.true = "The complete expression names a recognized concept in conventio
 criteria.false = "The expression is improvised or merely understandable from its parts."
 ```
 
-The table belongs to the preceding `[[rule]]`; put it after that rule's other fields. All fields shown are required. The threshold is P(yes), must be greater than 0.5 and at most 1, and includes equality. Unknown fields are rejected.
+The table belongs to the preceding `[[rule]]`; put it after that rule's other fields. All fields shown are required. The threshold is P(yes), must be greater than 0 and at most 1, and includes equality. Jev often answers a cautious low yes on legitimate text, so a calibrated threshold below 0.5 is fine when the motivating examples score clearly lower. Unknown fields are rejected.
 
 Add `required = true` when the deterministic candidate alone is register and would break the human corpus ceiling. A required check keeps a finding only when Jev answered below the threshold. Without a key, after a request failure, or for a missing answer, the finding is dropped. The human corpus ceiling skips these candidates, because no reader sees them without Jev. Calibrate the threshold before committing: score candidates from several human documents and from the motivating text, and pick a value that separates them. Record the measurement in the comment above the rule.
 

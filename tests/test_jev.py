@@ -619,7 +619,10 @@ class RequiredRuleValidation(unittest.TestCase):
             "jev_veto": {"instructions": "Is it a term?", "criteria": {"true": "Yes.", "false": "No."}, "threshold": 0.9},
         }
         self.assertEqual(0.9, _build_rule(raw, "phrase", Path("<test>")).jev_veto.threshold)
-        for value in (True, "0.9", 0.5, 1.01, float("nan"), float("inf")):
+        low = deepcopy(raw)
+        low["jev_veto"]["threshold"] = 0.2
+        self.assertEqual(0.2, _build_rule(low, "phrase", Path("<test>")).jev_veto.threshold)
+        for value in (True, "0.9", 0, -0.1, 1.01, float("nan"), float("inf")):
             bad = deepcopy(raw)
             bad["jev_veto"]["threshold"] = value
             with self.subTest(threshold=value), self.assertRaises(RuleError):

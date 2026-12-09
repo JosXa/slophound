@@ -248,6 +248,6 @@ def _build_jev_veto(raw: dict, where: str) -> JevVeto:
     if any(not isinstance(s, str) or not s.strip() for s in (raw["instructions"], criteria["true"], criteria["false"])):
         raise RuleError(f"{where}: jev_veto instructions and criteria must be nonempty strings")
     threshold = raw["threshold"]
-    if isinstance(threshold, bool) or not isinstance(threshold, (int, float)) or not 0.5 < threshold <= 1:
-        raise RuleError(f"{where}: jev_veto.threshold must be greater than 0.5 and at most 1")
+    if isinstance(threshold, bool) or not isinstance(threshold, (int, float)) or not 0 < threshold <= 1:
+        raise RuleError(f"{where}: jev_veto.threshold must be greater than 0 and at most 1")
     return JevVeto(raw["instructions"], criteria["true"], criteria["false"], float(threshold), required)
