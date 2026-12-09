@@ -309,10 +309,10 @@ most_common_in = ["gpt", "gemini"]
 [[rule]]
 id = "phrase.vague-attribution"
 severity = "bite"
-pattern = '\b(industry reports|observers have (cited|noted)|experts (argue|say|agree|believe|suggest)|(some|many|most) experts|some critics argue|(studies|research) (show|suggest|indicate)s?|(several|numerous|many) studies|a growing body of|the (evidence|data) suggests|analysts predict|it is widely (regarded|believed|accepted)|many believe|has been described as|critics (argue|say|claim|contend|point out)|some critics|according to (experts|analysts|observers|industry insiders|some|many)|observers (note|say|point out)|it is (often|commonly|generally) (said|argued|believed|thought)|conventional wisdom (holds|says)|(most|many) (would|will) agree|it\x27?s (widely|commonly|generally) (known|accepted|understood)|naturally (follows|leads to)|as is well known)\b'
+pattern = '\b(industry reports|observers have (cited|noted)|experts (argue|say|agree|believe|suggest)|(some|many|most) experts|some critics argue|(studies|research) (show|suggest|indicate)s?|(several|numerous|many) studies|a growing body of|the (evidence|data) suggests|analysts predict|it is widely (regarded|believed|accepted)|many believe|has been described as|critics (argue|say|claim|contend|point out)|some critics|according to (experts|analysts|observers|industry insiders|some|many)|observers (note|say|point out)|it is (often|commonly|generally) (said|argued|believed|thought)|conventional wisdom (holds|says)|(most|many) (would|will) agree|it\x27?s (widely|commonly|generally) (known|accepted|understood)|naturally (follows|leads to)|as is well known|(and|or) (many )?other (prominent |major |leading |national |international |mainstream )*(media( outlets)?|outlets|publications)|described in (the )?(scholarship|literature|scholarly sources)|(several|various|numerous|multiple) (sources|publications|outlets))\b'
 unless = '\b(federal reserve survey|our research|medication|liver enzymes|patients)\b'
 message = "The text refers to an authority but names no source. Name the study, person, or document, or delete the claim."
-example = ["Studies show that most outages start with a config change.", "Experts agree the approach scales."]
+example = ["Studies show that most outages start with a config change.", "Experts agree the approach scales.", "Her insights have also been featured in Wired, Refinery29, and other prominent media outlets.", "The confederacy is described in scholarship as a shifting coalition."]
 acceptable = ["The 2019 Google SRE report attributes 70% of outages to config changes.", "According to the Federal Reserve survey, analysts predict the market will contract.", "Our research indicates the leak is in the driver.", "Research suggests a possible link to elevated liver enzymes in some patients."]
 most_common_in = ["gpt", "gemini"]
 
@@ -660,28 +660,66 @@ most_common_in = ["gpt", "claude", "gemini"]
 [[rule]]
 id = "phrase.model-self-reference"
 severity = "bite"
-pattern = "\\b(as an ai( language model)?|as a (large )?language model|as of my (last|knowledge) (training|update|cutoff)|based on my training data|i don'?t have access to real[- ]time|up to my last training update)\\b"
+pattern = "\\b(as an ai( language model)?|as a (large )?language model|as of my (last )?(knowledge |training )?(update|cutoff)|based on my training data|i don'?t have access to real[- ]time|up to my last training update)\\b"
 unless = "\\bworks as an ai researcher\\b"
 message = "The model mentions itself or its limits in the finished document. Delete the mention."
-example = ["As of my last training update, the API had no rate limit.", "As a language model, I cannot check the current API status."]
+example = ["As of my last training update, the API had no rate limit.", "As of my last knowledge update in January 2022, I don't have specific information about the current status.", "As a language model, I cannot check the current API status."]
 acceptable = ["The API had no rate limit as of March 2024.", "She works as an AI researcher on the alignment team.", "The language model runs in the browser."]
 
 [[rule]]
 id = "phrase.knowledge-gap-speculation"
 severity = "bite"
-pattern = '\b(while specific details are limited|not widely documented|based on (the )?available information|maintains a low profile|the subject likely)\b'
-message = "The text invents details where information is missing. State what is unknown and stop."
-example = ["While specific details are limited, the service likely uses a queue."]
-acceptable = ["The service's queueing model is not described in the docs."]
+pattern = '\b(while specific (details|information)( about [^.!?\n]{1,60})? (are|is) (limited|scarce)|not widely (documented|disclosed|transcribed|reported|available)|(is|are) limited in the (provided|available) (sources|search results|information)|in the provided (sources|search results)|based on (the )?available information|maintains a low profile|the subject likely)\b'
+message = "The text invents details where information is missing, or reports on the sources it was given. State what is unknown and stop."
+example = [
+  "While specific details are limited, the service likely uses a queue.",
+  "While specific information about the fauna of the mountain is limited in the provided search results, the mountain likely supports deer.",
+  "Detailed lyrics are not widely transcribed on major sites, likely due to the artist's limited exposure.",
+]
+acceptable = ["The service's queueing model is not described in the docs.", "The retry budget is limited to the provided adapter."]
 
 [[rule]]
 id = "phrase.conversation-residue"
 severity = "bite"
-pattern = '\b(as discussed|per (the plan|review feedback|our conversation|your request)|as requested,? i|following your instructions|i avoided \w+ as instructed|now also handles)\b'
+pattern = '\b(as discussed|per (the plan|(the )?review(er)? feedback|our conversation|your request)|address(ed|ing) (the )?review(er)?(\x27s|s\x27|s)? (feedback|comments)|as requested,? i|following your instructions|i avoided \w+ as instructed|now also handles)\b'
 message = "The text refers to the working session that produced it. Rewrite it so that a reader who did not see the session understands it."
-example = ["As discussed, the parser now also handles empty input.", "Per review feedback, the retry is gone."]
+example = ["As discussed, the parser now also handles empty input.", "Per review feedback, the retry is gone.", "Addressed reviewer feedback by improving sourcing and formatting."]
 acceptable = ["The parser accepts empty input and returns an empty list."]
 most_common_in = ["claude", "gpt"]
+
+# Canned edit summaries and PR bodies assure the reader that the change
+# respected the original instead of saying what changed. Source: Wikipedia:Signs
+# of AI writing, edit summaries section (oldid 1389877657).
+[[rule]]
+id = "phrase.procedural-assurance"
+severity = "bite"
+pattern = '\b((while )?(preserving|retaining|keeping) (the )?(original|existing) (meaning|intent|wording|tone|voice|structure)|(clarity|flow|readability|tone|neutrality|concision|style)(,|,? and) (and )?(clarity|flow|readability|tone|neutrality|concision|style)|all (claims|facts|sources|citations) (verified|checked))\b'
+message = "The text assures the reader that the edit was careful (\"for clarity and flow\", \"while preserving the original meaning\") instead of saying what changed. Name the concrete changes: which sentences moved, which claims were cut, which sources were added."
+example = [
+  "Improved clarity, flow, and readability of the plot section.",
+  "Tightened the introduction while preserving the original meaning.",
+  "Rewrote from scratch per the outline. All claims verified.",
+]
+acceptable = [
+  "Moved the plot summary above the cast list and cut two repeated sentences.",
+  "The parser keeps the original line endings.",
+]
+most_common_in = ["gpt", "claude"]
+
+[[rule]]
+id = "phrase.online-presence"
+severity = "bite"
+pattern = '\b(maintains?|maintained|maintaining|has|have|had|enjoys?|built|established) (an? )?([a-z]+ )?(digital|online|social media|web|internet) presence\b'
+message = "\"Maintains a strong digital presence\" says nothing a reader can check. Name the channels and what is posted there, or delete the sentence."
+example = [
+  "The mall maintains a strong digital presence, particularly on Instagram.",
+  "The society also maintains a social media presence.",
+]
+acceptable = [
+  "The mall posts event updates on Instagram.",
+  "The society runs an Instagram account with 2,000 followers.",
+]
+most_common_in = ["gpt"]
 
 [[rule]]
 id = "phrase.reasoning-artifact"
