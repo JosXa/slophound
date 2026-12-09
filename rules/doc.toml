@@ -42,6 +42,10 @@
 #                     every_template_openers     paragraphs opening "Every noun verb"
 #                     rhetorical_question_share  share of question sentences that
 #                                               the next sentence answers
+#                     ai_vocabulary_density      words-to-watch per 100 words, each
+#                                               only in its listed part of speech;
+#                                               parses candidate sentences
+#                                               (only documents of 150+ words)
 #   threshold       Number. The rule fires when value >= threshold, except for
 #                   metrics documented as "fires when value <= threshold".
 #   min_sentences   Optional. Skip documents shorter than this many sentences.
@@ -406,5 +410,39 @@ What happens when the lease expires? The coordinator returns the job to the queu
 acceptable = [
 '''
 The coordinator returns a job to the queue when its lease expires. Support compares a failed record with the original source. The on-call engineer can restart a stalled job from the dashboard. The worker records each retry. The dashboard keeps the trace for fourteen days. A weekly report lists recurring failures. Teams review that report during operations planning. The next release adds a longer lease for batch jobs.
+''',
+]
+
+# Words to watch from Wikipedia:Signs of AI writing (oldid 1389877657), each
+# counted only in the part of speech the page lists, such as "highlight" as a
+# verb and "matters" as a verb. Single words are register, so this is a density
+# sniff. Calibration: human references score 0.0-0.55 per 100 words, a
+# GPT-6-style plan scores 5.9.
+[[rule]]
+id = "doc.ai-vocabulary-cluster"
+severity = "sniff"
+metric = "ai_vocabulary_density"
+threshold = 2.0
+message = "The document leans on words that current models overuse (practical, steady, quietly, matters, robust, highlight, foster, landscape). One of them is fine. A cluster reads as generated. Replace each with the specific fact it stands for, or delete it."
+example = [
+'''
+The migration plan is practical. It keeps the current queue in place while the new worker takes over one tenant at a time. That matters because the old worker quietly retries failed jobs, and a sudden switch would hide those retries.
+
+The team will prioritize tenants with steady traffic first. Their load is dependable, so any regression shows up in the dashboards. Additionally, the rollout leans on the existing alerting rules, which keeps the operational landscape familiar for the on-call engineer.
+
+Each stage has an exit check. The worker must process a full day of jobs without a manual replay, and the error rate must stay below the current baseline. If a stage fails, the tenant moves back to the old worker within minutes.
+
+This approach is robust. It does not require a freeze, and it gives the team a valuable record of how the new worker behaves under real load. Once every tenant runs on the new worker, the old queue stays read-only for two weeks.
+''',
+]
+acceptable = [
+'''
+The migration keeps the current queue in place while the new worker takes over one tenant at a time. The old worker retries failed jobs without logging them, and a sudden switch would hide those retries.
+
+The team moves tenants with flat traffic first. Their load changes little from day to day, so a regression shows up in the dashboards. The rollout uses the existing alerting rules, so the on-call engineer sees the same alerts as before.
+
+Each stage has an exit check. The worker must process a full day of jobs without a manual replay, and the error rate must stay below the current baseline. If a stage fails, the tenant moves back to the old worker within minutes.
+
+The rollout needs no freeze. It records how the new worker behaves under real load. Once every tenant runs on the new worker, the old queue stays read-only for two weeks.
 ''',
 ]

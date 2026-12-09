@@ -353,6 +353,54 @@ def parallel_clause_repeats(doc: Document, get_nlp):
     )
 
 
+_AI_VOCABULARY = {
+    "VERB": frozenset(
+        "align bolster boast delve echo emphasize emphasise enhance foster garner highlight "
+        "leverage matter prioritize prioritise resonate showcase underscore".split()
+    ),
+    "ADJ": frozenset(
+        "crucial dependable enduring intricate meticulous multifaceted pivotal practical "
+        "robust steady valuable vibrant".split()
+    ),
+    "ADV": frozenset("additionally quietly universally".split()),
+    "NOUN": frozenset("interplay landscape tapestry testament".split()),
+}
+_AI_VOCABULARY_FORMS = {"clearer": "ADJ"}
+_AI_VOCABULARY_RE = re.compile(
+    r"\b(?:align|bolster|boast|delv|echo|emphas|enhanc|foster|garner|highlight|leverag|matter|"
+    r"prioriti|resonat|showcas|underscor|crucial|dependabl|endur|intricat|meticulous|multifaceted|"
+    r"pivotal|practical|robust|stead|valuabl|vibrant|additionally|quietly|universally|interplay|"
+    r"landscape|tapestr|testament|clearer)",
+    re.I,
+)
+
+
+def _ai_vocabulary_hit(token) -> bool:
+    lower = token.lower_
+    if _AI_VOCABULARY_FORMS.get(lower) == token.pos_:
+        return True
+    return token.lemma_.lower() in _AI_VOCABULARY.get(token.pos_, ())
+
+
+@metric("ai_vocabulary_density", parsed=True)
+def ai_vocabulary_density(doc: Document, get_nlp):
+    """Listed AI words in their listed part of speech, per 100 words; 150+ words only."""
+    n_words = doc.word_count()
+    if n_words < 150:
+        return 0.0, None, f"{n_words} words; fewer than 150 needed to score vocabulary"
+    spans = [span for span in _sentences(doc) if _AI_VOCABULARY_RE.search(doc.prose[span[0]:span[1]])]
+    if not spans:
+        return 0.0, None, ""
+    hits = []
+    for (start, _end), parsed in zip(spans, get_nlp().pipe([doc.prose[s:e] for s, e in spans], batch_size=32)):
+        hits.extend((start + token.idx, start + token.idx + len(token), token.lower_)
+                    for token in parsed if _ai_vocabulary_hit(token))
+    density = len(hits) / n_words * 100
+    span = hits[0][:2] if hits else None
+    listed = ", ".join(sorted({word for _, _, word in hits}))
+    return density, span, f"{len(hits)} listed words in {n_words} words ({density:.1f} per 100): {listed}"
+
+
 @metric("staccato_beats", parsed=True)
 def staccato_beats(doc: Document, get_nlp):
     """Most short non-clausal beats in eight local running-prose sentences.
