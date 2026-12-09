@@ -214,6 +214,26 @@ example = ["**What changed:**\n\nRenamed a variable.\n\n**Tests:**\n\nNone."]
 acceptable = ["Renamed `foo` to `bar`; no tests touched."]
 most_common_in = ["claude", "gpt"]
 
+# "Y rather than X" is the contrastive form that took over once models were
+# trained away from "not X but Y". Wikipedia:Signs of AI writing lists it under
+# negative parallelisms from mid-2026 (oldid 1389877657). "would rather" is a
+# preference and stays out because "rather" and "than" are not adjacent there.
+[[rule]]
+id = "template.rather-than"
+severity = "bite"
+pattern = '\brather than\b'
+message = "The sentence corrects an alternative nobody proposed (\"Y rather than X\", \"Rather than X, Y\"). State Y. If X is a real option the reader would expect, say in a separate sentence why it was not chosen."
+example = [
+  "Rather than introducing a new decompiler, REA acts as an interface between agents and analysis tools.",
+  "Modern researchers treat the confederacy as a fluid formation rather than a fixed state.",
+  "The cache is a performance aid rather than a source of truth.",
+]
+acceptable = [
+  "REA connects agents to existing analysis tools such as Ghidra.",
+  "I would rather ship on Friday than wait for the next release.",
+]
+most_common_in = ["gpt", "claude"]
+
 [[rule]]
 id = "template.isnt-the-problem"
 severity = "bite"
@@ -240,7 +260,7 @@ example = [
 ]
 acceptable = [
   "The failures come from clock skew between the two regions.",
-  "The change replaces the module rather than restructuring it.",
+  "The change replaces the module.",
 ]
 most_common_in = ["claude"]
 

@@ -147,7 +147,7 @@ The publisher identifies Qwen2.5 and Llama3 generation, with `model_name`, `traj
 
 ### Derivative trajectory collections
 
-[ThoughtWorks agentic coding trajectories](https://huggingface.co/datasets/thoughtworks/agentic-coding-trajectories) exposes `source_dataset`, `recorded_model`, and `messages_json`. Its Claude 3.7 material derives from SWE-smith, so it supplies another representation rather than independent evidence. Its `derivative-multi-source` terms require following the upstream licenses.
+[ThoughtWorks agentic coding trajectories](https://huggingface.co/datasets/thoughtworks/agentic-coding-trajectories) exposes `source_dataset`, `recorded_model`, and `messages_json`. Its Claude 3.7 material derives from SWE-smith, so it supplies another representation of the same evidence. Its `derivative-multi-source` terms require following the upstream licenses.
 
 The [SWE-bench Pro trajectory export](https://huggingface.co/datasets/tarsur385/swebench-pro-top5-trajectories) reports Claude 4 and 4.5 Sonnet among its model labels. This is a third-party export with no declared card license, and its publisher says tool commands were not retained. Use it for message searches. Reconstructing complete Markdown files requires another source with tool commands.
 
@@ -157,7 +157,7 @@ The [SWE-bench Pro trajectory export](https://huggingface.co/datasets/tarsur385/
 
 [Dataset and schema](https://huggingface.co/datasets/patched-codes/generate-readme-eval).
 
-Repository records include `repo_content`, `repo_readme`, repository identity, and commit. This is useful for comparing a README with the code it explains and for preparing controlled generation tasks. The release contains reference READMEs rather than Claude completions. Published evaluation scores are not generated text. Verify each reference's authorship and date before labeling it human. The card declares Apache-2.0. Retain the source repository's terms when extracting its files.
+Repository records include `repo_content`, `repo_readme`, repository identity, and commit. This is useful for comparing a README with the code it explains and for preparing controlled generation tasks. The release contains reference READMEs and no Claude completions. Published evaluation scores are not generated text. Verify each reference's authorship and date before labeling it human. The card declares Apache-2.0. Retain the source repository's terms when extracting its files.
 
 ### Rust RFCs
 
@@ -169,11 +169,11 @@ Substantial engineering proposals with motivations, alternatives, drawbacks, and
 
 [RFC index](https://www.rfc-editor.org/rfc-index.html) and [plain-text RFCs](https://www.rfc-editor.org/rfc/).
 
-Protocol specifications and technical explanations provide examples of legitimate repetition, definitions, and parallel clauses. Select historical RFCs by subject and publication date, and retain their identifiers. Remove page furniture and boilerplate before measuring rhythm. These are mostly plain text rather than Markdown. Each RFC carries its applicable copyright notice.
+Protocol specifications and technical explanations provide examples of legitimate repetition, definitions, and parallel clauses. Select historical RFCs by subject and publication date, and retain their identifiers. Remove page furniture and boilerplate before measuring rhythm. Most of them are plain text. Each RFC carries its applicable copyright notice.
 
 ## Using a corpus for a rule
 
-1. Record the dataset revision, source URL, document identifier, model label, and extraction method in the evaluation's manifest. Keep experiment results beside that evaluation rather than in this index.
+1. Record the dataset revision, source URL, document identifier, model label, and extraction method in the evaluation's manifest. Keep experiment results beside that evaluation.
 2. Select complete documents with enough prose for the metric. Count prose after code, tables, and quoted material are excluded. Keep the original Markdown for reproducing locations and masking failures.
 3. Match human and generated samples by subject, document purpose, and length. Report rates by domain and model, with denominators in prose words or sentences as appropriate.
 4. Deduplicate copied documents and group related prompts or source texts before creating a held-out evaluation set. Keep adversarial variants with their originals to avoid leakage.
