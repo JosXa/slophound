@@ -896,8 +896,9 @@ most_common_in = ["claude"]
 id = "phrase.object-agency"
 severity = "bite"
 pattern = "\\b(pa(y|ys|id|ying) (its|their|his|her|my|our|your) (own )?rent|carr(y|ies|ied|ying) (its|their|his|her|my|our|your) (own )?weight|justif(y|ies|ied|ying) (its|their|his|her|my|our|your) existence|more than (earn(s|ed)?|pa(y|ys|id) for) (itself|themselves|himself|herself|myself|ourselves|yourself|its|their)|(does|do|did|doing) the (legwork|hard work|grunt work)|on (its|their|his|her|my|our|your) best behaviou?r|behav(e|es|ed|ing) (itself|themselves|himself|herself|myself|ourselves|yourself)|car(e|es|ed|ing) deeply|deliver(s|ed|ing)? on (its|their|the|that) promise|stak(e|es|ed|ing) (a|its|their) claim|claim(s|ed|ing)? the (top spot|crown|title)|h(ang|angs|ung|anging) in the balance|r(un|uns|an|unning) (its|their|his|her|my|our|your) course|hit(s|ting)? the ground running|f(all|alls|ell|alling) (short|flat|apart|victim|prey)|f(all|alls|ell|alling) (neatly|cleanly|right) out of|lend(s|ing)? (itself|themselves|himself|herself|myself|ourselves|yourself) to|lend(s|ing)? an air of|str(ike|ikes|uck|iking) gold|cast(s|ing)? (new |fresh )?light on|in a (whole )?new light|carr(y|ies|ied|ying) the (day|torch)|r(ide|ides|ode|iding) the wave|everything (rides|hinges|hangs) on|hinge(s|d)? on|put(s|ting)? (the|that|this) (question|debate|matter|issue) to (rest|bed)|(hold(s|ing)?|stand(s|ing)?|held|stood) up (under|to) scrutiny|w(ear|ears|ore|earing) many hats|ha(s|ve|d) (a lot|plenty) going for (it|them)|ha(s|ve|d) (its|their|his|her|my|our|your) (place|moment)|kn(ow|ows|ew|owing) (its|their|his|her|my|our|your) (place|limits)|does what it says on the tin|t(ake|akes|ook|aking) care of (itself|themselves|himself|herself|myself|ourselves|yourself|the rest)|spell(s|ed|ing)? (this|it|that|things|everything) out|walk(s|ed|ing)? (you|us|the reader) through|ma(ke|kes|de|king) (the|a (strong|good|compelling)) case (for|that)|(does|do|did|doing) a (good|great|nice|fine|decent) job (of|at)|carr(y|ies|ied|ying) (its|their) own \\w+|ha(s|ve|d) (a lot|plenty|much|little) to say (about|on))\\b"
-message = "Code, documents, and plans do not want, promise, or earn anything. Say what the thing does and what it costs."
+message = "Describe what happens directly. For example, if a plan falls apart, say which step fails and why."
 example = [
+  "The plan for the bridge fell apart.",
   "The design hinges on whether the queue is durable.",
   "The new module more than earns its place in the tree.",
   "This puts the question to rest.",
@@ -906,6 +907,8 @@ example = [
   "The README walks you through the setup.",
 ]
 acceptable = [
+  "Weathering: how rock falls apart.",
+  "The limestone in the sample fell apart.",
   "The design works only if the queue is durable.",
   "The module replaces three helpers and removes 400 lines.",
   "The footer tells the agent to edit the rule file.",

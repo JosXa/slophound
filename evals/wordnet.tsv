@@ -1,0 +1,186 @@
+phrase.object-agency	0	Weathering: how rock falls apart.
+phrase.object-agency	1	The argument falls apart under load.
+phrase.object-agency	0	The cake falls apart when you cut it.
+phrase.object-agency	1	His alibi falls apart once you read the logs.
+phrase.object-agency	0	The sandstone falls apart in your hand.
+phrase.object-agency	1	The marriage fell apart in 2019.
+phrase.object-agency	1	The plan falls apart as soon as two users log in.
+phrase.object-agency	0	Wet paper falls apart in the washing machine.
+phrase.object-agency	1	The paper falls apart in section 3, where the proof assumes its own result.
+phrase.object-agency	0	The jacket is falling apart at the seams.
+phrase.object-agency	1	The theory falls apart for small samples.
+phrase.object-agency	0	The bridge fell apart in the flood.
+phrase.object-agency	1	The budget falls apart in March.
+phrase.object-agency	0	The talus falls apart when it freezes.
+phrase.object-agency	1	The coalition fell apart after the vote.
+phrase.object-agency	0	The meatball falls apart in the sauce.
+phrase.object-agency	1	The design hinges on whether the queue is durable.
+phrase.object-agency	0	The bricks fell apart in the rain.
+phrase.object-agency	1	The plan for the bridge fell apart.
+phrase.object-agency	0	The limestone in the sample fell apart.
+verb.inanimate-agency	1	Bigger features last longer, and the time scale decides what counts as a cause.
+verb.inanimate-agency	1	Plate boundaries decide where relief is made.
+verb.inanimate-agency	1	Dip decides between mesa, cuesta and hogback.
+verb.inanimate-agency	1	Volcanoes build land faster than any other process.
+verb.inanimate-agency	1	The stickiness of the magma decides its shape.
+verb.inanimate-agency	1	Viscosity decides almost everything.
+verb.inanimate-agency	1	Most of the land is slope, and on every slope gravity is waiting.
+verb.inanimate-agency	1	Wind direction, sand supply and plants decide the dune type.
+verb.inanimate-agency	1	Tides decide where waves do their work.
+verb.inanimate-agency	1	Humans are now a geomorphic agent, and landforms decide how safe our settlements are.
+verb.inanimate-agency	1	The size of the queue decides how long it takes.
+verb.inanimate-agency	1	Temperature decides which enzyme works fastest.
+verb.inanimate-agency	1	The river decides where the road ends.
+verb.inanimate-agency	1	The deadline is waiting for us in June.
+verb.inanimate-agency	0	The operator decides whether to retry.
+verb.inanimate-agency	0	The scheduler decides which task runs next.
+verb.inanimate-agency	0	The team decides which release to ship.
+verb.inanimate-agency	0	The user waits for the response.
+verb.inanimate-agency	0	The server waits for a new connection.
+verb.inanimate-agency	0	The compiler decides whether to inline a function.
+verb.inanimate-agency	0	The court decided the case yesterday.
+verb.inanimate-agency	0	The child waits for the bus.
+verb.inanimate-agency	0	The committee decided to postpone the vote.
+verb.inanimate-agency	0	The timer decides when to send the next packet.
+verb.inanimate-agency	0	The remaining simplifications can wait for a later release.
+verb.inanimate-agency	0	The last vote decided the election.
+verb.inanimate-agency	0	The software decides which port to open.
+verb.inanimate-agency	0	The engineer decided to build a bridge.
+verb.inanimate-agency	0	The router decides which interface to use.
+verb.source-as-subject	0	The engineer noted that the valve was leaking.
+verb.source-as-subject	0	The historian records that he returned in June.
+verb.source-as-subject	0	The physician identified the patient as a local resident.
+verb.source-as-subject	1	The official biography states that he served as president of the committee.
+verb.source-as-subject	1	His personal website identifies him as a retired Indian Administrative Service officer.
+verb.source-as-subject	0	The program lists each directory as a separate entry.
+verb.faceless-attribution	0	Browsers treat the cookie as temporary.
+verb.faceless-attribution	0	The measurements suggest a temperature of 20 degrees.
+verb.faceless-attribution	0	Compilers treat this variable as a constant.
+verb.faceless-attribution	0	The thermometers indicate that the water is warmer.
+verb.faceless-attribution	0	The two researchers named above argue that the samples are related.
+verb.faceless-attribution	1	Critics praised the album but questioned its length.
+verb.faceless-attribution	1	Modern researchers treat the confederacy as a fluid political formation.
+verb.faceless-attribution	1	The confederacy is described in scholarship as a shifting coalition.
+noun.cluster-three	0	Open the control panel.
+noun.cluster-three	0	The air traffic control system failed.
+noun.cluster-three	0	The bulletin board system went offline.
+noun.cluster-three	0	The income tax return arrived.
+noun.cluster-three	0	We replaced the fuel injection system.
+noun.cluster-three	0	The carbon dioxide gas escaped.
+noun.cluster-three	0	Check the database connection pool.
+noun.cluster-three	1	Remove the code block trace.
+noun.cluster-three	1	The trust surface budget doubled.
+noun.cluster-three	1	The velocity story index rose.
+verb.buys-us	0	The guide bought us sandwiches.
+verb.buys-us	0	The host buys us fresh bread.
+verb.buys-us	0	He buys us lunch every day.
+verb.buys-us	0	The teacher bought us a microscope.
+verb.buys-us	1	The retry buys the client another attempt.
+verb.buys-us	1	The postponement buys another week.
+verb.buys-us	1	The extra latency buys strong consistency.
+verb.pays-for	0	The worker pays for lunch.
+verb.pays-for	0	The caller pays the bill.
+verb.pays-for	0	The company pays the rent.
+verb.pays-for	1	The worker pays for a new connection.
+verb.pays-for	1	Each read pays for a fresh lookup.
+verb.pays-for	1	Every revision pays the overhead of a second query.
+verb.pays-for	1	Each parser pays for an extra scan.
+verb.holds-content	0	The shelf holds the manual.
+verb.holds-content	0	The cabinet holds the records.
+verb.holds-content	1	The file holds the configuration.
+verb.holds-content	1	The handbook holds the instructions.
+verb.holds-content	1	The manuscript holds the explanation.
+verb.lands	0	The aircraft lands at noon.
+verb.lands	0	The plane landed in the field.
+verb.lands	1	The fix lands tomorrow.
+verb.lands	1	The revision lands next week.
+verb.lands	1	The amendment lands in the next release.
+verb.unlocks	0	This unlocks the door.
+verb.unlocks	0	That unlocks the gate.
+verb.unlocks	1	This unlocks faster deploys.
+verb.unlocks	1	This unlocks a new level of performance.
+verb.leans-on	0	The mason leaned on the railing.
+verb.leans-on	0	The visitor leans on a cane.
+verb.leans-on	1	The scheduler leans on Redis for locking.
+verb.leans-on	1	The build leans on the cache.
+verb.settles	1	That settles the question.
+verb.settles	1	This settles the dispute.
+verb.settles	1	That settles the controversy.
+verb.settles	0	This settles the invoice.
+verb.sits	0	Both sit on a stool.
+verb.sits	0	Both live in a cottage.
+verb.sits	1	Both sit at the top.
+verb.sits	1	This lives in the config layer.
+verb.carries	0	The lorry carries the boxes.
+verb.carries	0	The truck carries the weight of the crane.
+verb.carries	1	The field carries the reasoning.
+verb.carries	1	The decision carries an obligation.
+verb.carries	1	The title carries a duty.
+verb.carries	1	Every field carries a prerequisite.
+verb.copula-cleft	0	The bedroom is where the children sleep.
+verb.copula-cleft	0	The cathedral is where the choir rehearses.
+verb.copula-cleft	1	The retry loop is what makes it slow.
+verb.copula-cleft	1	The handoff is why the deploy failed.
+adj.self-appraisal-attributive	1	We shipped an elegant solution for retries.
+adj.self-appraisal-attributive	1	We shipped a surgical revision.
+adj.self-appraisal-attributive	1	We made an elegant modification.
+adj.self-appraisal-attributive	0	The surgical team arrived.
+adj.self-appraisal-predicative	1	The fix was surgical and small.
+adj.self-appraisal-predicative	1	The revision is elegant.
+adj.self-appraisal-predicative	0	The room is clean.
+adj.abstraction-praise	1	We built a powerful abstraction over the storage layer.
+adj.abstraction-praise	1	We ship a powerful debugger.
+adj.abstraction-praise	1	A flexible parser handles every case.
+adj.abstraction-praise	0	The powerful engine runs on diesel.
+phrase.object-agency	0	The wooden chair fell apart on the porch.
+phrase.object-agency	0	The old crate fell apart in transit.
+phrase.object-agency	1	Her explanation of the accident fell apart.
+phrase.object-agency	1	The budget for the new cathedral fell apart.
+verb.inanimate-agency	0	The bank decides whether to approve the loan.
+verb.inanimate-agency	0	The jury decided to acquit.
+verb.inanimate-agency	0	The driver waited for the light.
+verb.inanimate-agency	0	The operator waits for the signal.
+verb.inanimate-agency	1	The storm decides when the ferry can sail.
+verb.inanimate-agency	1	Gravity waits for a weak spot.
+verb.inanimate-agency	1	The glacier decides which valleys survive.
+verb.inanimate-agency	1	The speed of the current decides how far the seeds travel.
+verb.source-as-subject	0	The author noted that the price had changed.
+verb.source-as-subject	1	The register lists her as a shareholder.
+verb.faceless-attribution	0	Thermometers record the temperature every hour.
+verb.faceless-attribution	1	Observers described the election as a turning point.
+noun.cluster-three	0	The central processing unit failed.
+noun.cluster-three	0	The credit card number was missing.
+noun.cluster-three	1	Review the customer trust budget.
+verb.buys-us	0	The coach bought us oranges.
+verb.buys-us	0	The carpenter bought us a new saw.
+verb.buys-us	1	The cache buys us another hour.
+verb.pays-for	1	Each request pays for a second check.
+verb.pays-for	0	The worker pays the rent on Friday.
+verb.holds-content	1	The glossary holds the definitions.
+verb.holds-content	0	The courier holds the document.
+verb.lands	1	The correction lands tomorrow.
+verb.lands	0	The helicopter landed on the roof.
+verb.unlocks	0	This unlocks the padlock.
+verb.unlocks	1	This unlocks new opportunities.
+verb.leans-on	0	The gardener leaned on the wall.
+verb.leans-on	1	The service leans on the database.
+verb.settles	1	That settles the quarrel.
+verb.settles	0	That settles the debt.
+verb.sits	0	Both sit on the sofa.
+verb.sits	1	This sits behind the firewall.
+verb.carries	0	The car carries the weight of the trailer.
+verb.carries	1	The label carries a hidden meaning.
+verb.copula-cleft	0	The barn is where the horses sleep.
+verb.copula-cleft	1	The patch is what fixed the leak.
+adj.self-appraisal-attributive	0	The surgical revision restored blood flow.
+adj.self-appraisal-attributive	1	This is a clean correction to the billing code.
+adj.self-appraisal-predicative	1	The modification is elegant.
+adj.self-appraisal-predicative	0	The floor is clean.
+adj.abstraction-praise	1	We built an intuitive spreadsheet.
+adj.abstraction-praise	0	They bought a powerful telescope.
+verb.inanimate-agency	0	A package index might decide to reject these wheels.
+verb.inanimate-agency	0	The cloud decides whether to approve the request.
+verb.source-as-subject	1	The user guide states that the port must be closed.
+verb.source-as-subject	1	Her autobiography states that she ran the hospital.
+verb.source-as-subject	0	The guide identified the bird as a thrush.
+verb.buys-us	1	The worker buys us lunch, but the refactor buys us time.

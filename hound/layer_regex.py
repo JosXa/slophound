@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 
+from . import wordnet
 from .masking import Document
 from .model import Finding, Rule
 from .references import opening_reference_candidate
@@ -89,5 +90,9 @@ def run(doc: Document, rules: list[Rule], get_nlp=None) -> list[Finding]:
                     continue
             if rule.nominal_prefix and not _is_nominal_prefix(m["prefix"], get_nlp()):
                 continue
+            if rule.id == "phrase.object-agency" and m.group().lower().endswith(" apart"):
+                sent = containing_sentence(spans, start)
+                if sent and wordnet.physical_subject(doc.parse[sent[0]:sent[1]], start - sent[0], get_nlp()):
+                    continue
             findings.append(Finding(rule, start, end))
     return findings

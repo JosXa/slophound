@@ -11,6 +11,7 @@ import re
 import tomllib
 from pathlib import Path
 
+from . import wordnet
 from .model import (
     CATEGORIES,
     DOC_CATEGORIES,
@@ -198,6 +199,18 @@ def _build_rule(raw: dict, category: str, path: Path) -> Rule:
             for node in pattern:
                 if "RIGHT_ID" not in node or "RIGHT_ATTRS" not in node:
                     raise RuleError(f"{where}: every dependency node needs RIGHT_ID and RIGHT_ATTRS")
+                if "WORDNET" in node:
+                    group = node.pop("WORDNET")
+                    lemma = node["RIGHT_ATTRS"].get("LEMMA")
+                    if not isinstance(group, str) or group not in wordnet.categories():
+                        raise RuleError(f"{where}: unknown WordNet group {group!r}")
+                    words = sorted(wordnet.categories()[group])
+                    if isinstance(lemma, dict) and "IN" in lemma:
+                        lemma["IN"] = sorted(set(lemma["IN"]).union(words))
+                    elif isinstance(lemma, dict) and "REGEX" in lemma:
+                        lemma["REGEX"] += "|^(?:" + "|".join(words) + ")$"
+                    else:
+                        raise RuleError(f"{where}: WORDNET requires LEMMA.IN or LEMMA.REGEX")
         rule.dependency = dependency
         unless = raw.get("unless")
         if unless is not None:

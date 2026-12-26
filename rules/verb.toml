@@ -80,11 +80,12 @@ dependency = [
   ],
   [
     { RIGHT_ID = "verb", RIGHT_ATTRS = { LEMMA = "buy", POS = "VERB" } },
-    { LEFT_ID = "verb", REL_OP = ">", RIGHT_ID = "subj", RIGHT_ATTRS = { DEP = "nsubj", LEMMA = { IN = ["cost", "overhead", "latency", "delay", "slowdown", "complexity", "indirection", "effort", "tax", "penalty", "tradeoff", "trade-off", "change", "fix", "refactor", "rewrite", "approach", "design", "cache", "retry", "check", "layer", "step", "abstraction", "redundancy", "duplication", "constraint", "restriction"] } } },
+    { LEFT_ID = "verb", REL_OP = ">", RIGHT_ID = "subj", WORDNET = "delay", RIGHT_ATTRS = { DEP = "nsubj", LEMMA = { IN = ["cost", "overhead", "latency", "delay", "slowdown", "complexity", "indirection", "effort", "tax", "penalty", "tradeoff", "trade-off", "change", "fix", "refactor", "rewrite", "approach", "design", "cache", "retry", "check", "layer", "step", "abstraction", "redundancy", "duplication", "constraint", "restriction"] } } },
   ],
 ]
-unless = "\\bbuys? us (lunch|coffee|dinner|drinks|beer|pizza|food|breakfast|tickets|a round)\\b"
+unless = "\\bbuys? us (drinks|a round)\\b"
 example = [
+  "The postponement buys another week.",
   "That buys us a week of headroom.",
   "This buys a clean seam between the two services.",
   "Caching the token buys us time until the refactor.",
@@ -95,6 +96,8 @@ example = [
   "The retry buys the client another attempt.",
 ]
 acceptable = [
+  "The guide bought us sandwiches.",
+  "The carpenter bought us a new saw.",
   "She buys milk on the way home.",
   "The company buys back shares every quarter.",
   "Finance buys the licenses in bulk.",
@@ -119,7 +122,7 @@ most_common_in = ["claude"]
 dependency = [
   [
     { RIGHT_ID = "verb", RIGHT_ATTRS = { LEMMA = "pay", POS = "VERB" } },
-    { LEFT_ID = "verb", REL_OP = ">", RIGHT_ID = "subj", RIGHT_ATTRS = { DEP = "nsubj", LEMMA = { IN = ["read", "write", "request", "call", "query", "operation", "caller", "thread", "step", "change", "fix", "refactor", "rewrite", "design", "approach", "cache", "retry", "check", "layer", "abstraction", "lookup", "render", "frame", "build", "test", "startup", "path", "function", "method", "component", "connection", "reconnect", "update", "commit", "parse", "allocation", "pass", "iteration", "loop", "hop", "probe", "transaction", "job", "task", "worker", "handler", "module", "codepath", "wrapper", "indirection"] } } },
+    { LEFT_ID = "verb", REL_OP = ">", RIGHT_ID = "subj", WORDNET = "software", RIGHT_ATTRS = { DEP = "nsubj", LEMMA = { IN = ["read", "write", "request", "call", "query", "operation", "caller", "thread", "step", "change", "fix", "refactor", "rewrite", "design", "approach", "cache", "retry", "check", "layer", "abstraction", "lookup", "render", "frame", "build", "test", "startup", "path", "function", "method", "component", "connection", "reconnect", "update", "commit", "parse", "allocation", "pass", "iteration", "loop", "hop", "probe", "transaction", "job", "task", "worker", "handler", "module", "codepath", "wrapper", "indirection"] } } },
   ],
   [
     { RIGHT_ID = "verb", RIGHT_ATTRS = { LEMMA = "pay", POS = "VERB" } },
@@ -127,6 +130,8 @@ dependency = [
   ],
 ]
 example = [
+  "Each parser pays for an extra scan.",
+  "Each request pays for a second check.",
   "Each read after an idle period now pays for a new connection and registry round trips.",
   "Every clipboard operation pays a fresh registry probe.",
   "The retry pays for itself after two failures.",
@@ -134,6 +139,8 @@ example = [
   "We pay a round trip on every cache miss.",
 ]
 acceptable = [
+  "The worker pays for lunch.",
+  "The caller pays the bill.",
   "The company pays for lunch.",
   "Insurance pays for the repair.",
   "She pays the rent.",
@@ -180,10 +187,11 @@ message = "\"holds\" describes content as if it were in a container (\"the file 
 most_common_in = ["claude"]
 dependency = [
   { RIGHT_ID = "verb", RIGHT_ATTRS = { LEMMA = "hold", POS = "VERB" } },
-  { LEFT_ID = "verb", REL_OP = ">", RIGHT_ID = "subj", RIGHT_ATTRS = { DEP = "nsubj", LEMMA = { REGEX = "(?i)^(file|document|page|section|report|guide|spec|specification|plan|manifest|field|column|row|record|entry|object|array|list|map|dictionary|set|table|collection|cache|queue|buffer|database|store|storage|memory|variable|constant|attribute|property|config|configuration|schema|module|class|struct|structure|repository|repo|directory|folder|package|payload|request|response|body|header|message|log|registry|index|dataset|state|context|component|service|system|container|node|bucket|snapshot|fixture|dropdown|rules?|playbooks?|drafts?|boundar(y|ies)|cards?|this|that|these|those|it|which)$" } } },
+  { LEFT_ID = "verb", REL_OP = ">", RIGHT_ID = "subj", WORDNET = "writing", RIGHT_ATTRS = { DEP = "nsubj", LEMMA = { REGEX = "(?i)^(file|document|page|section|report|guide|spec|specification|plan|manifest|field|column|row|record|entry|object|array|list|map|dictionary|set|table|collection|cache|queue|buffer|database|store|storage|memory|variable|constant|attribute|property|config|configuration|schema|module|class|struct|structure|repository|repo|directory|folder|package|payload|request|response|body|header|message|log|registry|index|dataset|state|context|component|service|system|container|node|bucket|snapshot|fixture|dropdown|rules?|playbooks?|drafts?|boundar(y|ies)|cards?|this|that|these|those|it|which)$" } } },
   { LEFT_ID = "verb", REL_OP = ">", RIGHT_ID = "obj", RIGHT_ATTRS = { DEP = "dobj", LEMMA = { IN = ["configuration", "config", "setting", "option", "default", "parameter", "value", "data", "metadata", "content", "text", "information", "detail", "record", "entry", "row", "check", "item", "element", "key", "token", "credential", "secret", "password", "identifier", "id", "name", "path", "url", "address", "file", "document", "object", "result", "response", "request", "message", "event", "definition", "rule", "schema", "state", "context", "history", "decision", "reasoning", "rationale", "meaning", "intent", "intention", "assumption", "argument", "explanation", "instruction", "requirement", "logic", "knowledge", "summary", "description", "example", "evidence", "mapping", "dependency"] } } },
 ]
 example = [
+  "The handbook holds the instructions.",
   "The file holds the configuration.",
   "The map holds three keys.",
   "The field holds the reasoning.",
@@ -209,6 +217,7 @@ example = [
   "The rules hold the decision.",
 ]
 acceptable = [
+  "The handbook lists the instructions.",
   "The file contains the configuration.",
   "The map stores three keys.",
   "The field records the decision.",
@@ -246,9 +255,10 @@ message = "\"Lands\" hides what happens (\"the fix lands next sprint\", \"a faul
 most_common_in = ["claude", "gpt"]
 dependency = [
   { RIGHT_ID = "verb", RIGHT_ATTRS = { LEMMA = "land", POS = "VERB" } },
-  { LEFT_ID = "verb", REL_OP = ">", RIGHT_ID = "subj", RIGHT_ATTRS = { DEP = { IN = ["nsubj", "nsubjpass"] }, LEMMA = { IN = ["fix", "feature", "change", "pr", "patch", "commit", "release", "work", "refactor", "migration", "branch", "update", "version", "this", "that", "it", "rewrite", "improvement", "code", "fault", "bug", "issue", "ticket", "regression"] } } },
+  { LEFT_ID = "verb", REL_OP = ">", RIGHT_ID = "subj", WORDNET = "revision", RIGHT_ATTRS = { DEP = { IN = ["nsubj", "nsubjpass"] }, LEMMA = { IN = ["fix", "feature", "change", "pr", "patch", "commit", "release", "work", "refactor", "migration", "branch", "update", "version", "this", "that", "it", "rewrite", "improvement", "code", "fault", "bug", "issue", "ticket", "regression"] } } },
 ]
 example = [
+  "The revision lands next week.",
   "The fix lands in main tomorrow.",
   "Once the feature lands, we can delete the flag.",
   "The change lands next sprint.",
@@ -256,6 +266,7 @@ example = [
   "If the bug lands in the frontend, hand it to the UI team.",
 ]
 acceptable = [
+  "We will publish the revision next week.",
   "The plane lands at noon.",
   "The ball landed in the neighbour's garden.",
   "She landed the job after two interviews.",
@@ -279,6 +290,7 @@ example = [
   "Splitting the table unlocks parallel writes.",
 ]
 acceptable = [
+  "This unlocks the door.",
   "The key unlocks the door.",
   "The admin unlocks the account after verification.",
   "Users unlock the phone with a fingerprint.",
@@ -318,6 +330,7 @@ example = [
   "The scheduler leans on Redis for locking.",
 ]
 acceptable = [
+  "The mason leaned on the railing.",
   "He leaned on the railing and watched the river.",
   "She leans on her sister for advice.",
 ]
@@ -330,13 +343,15 @@ most_common_in = ["claude"]
 dependency = [
   { RIGHT_ID = "verb", RIGHT_ATTRS = { LEMMA = "settle", POS = "VERB" } },
   { LEFT_ID = "verb", REL_OP = ">", RIGHT_ID = "subj", RIGHT_ATTRS = { DEP = "nsubj", TAG = { IN = ["DT", "WDT"] } } },
-  { LEFT_ID = "verb", REL_OP = ">", RIGHT_ID = "obj", RIGHT_ATTRS = { DEP = "dobj", LEMMA = { IN = ["question", "debate", "it", "matter", "argument", "discussion", "issue"] } } },
+  { LEFT_ID = "verb", REL_OP = ">", RIGHT_ID = "obj", WORDNET = "dispute", RIGHT_ATTRS = { DEP = "dobj", LEMMA = { IN = ["question", "debate", "it", "matter", "argument", "discussion", "issue"] } } },
 ]
 example = [
+  "That settles the controversy.",
   "That settles the question.",
   "This settles the debate about sharding.",
 ]
 acceptable = [
+  "This settles the invoice.",
   "The dust settles after a few minutes.",
   "The family settled in Hamburg in 1998.",
   "The court settled the case out of court.",
@@ -394,6 +409,8 @@ example = [
   "This lives in the config layer.",
 ]
 acceptable = [
+  "Both sit on a stool.",
+  "Both live in a cottage.",
   "The sensor sits at the top of the mast.",
   "Both live in Berlin.",
   "She sits at the front.",
@@ -424,7 +441,7 @@ dependency = [
   [
     { RIGHT_ID = "verb", RIGHT_ATTRS = { LEMMA = "carry", POS = "VERB" } },
     { LEFT_ID = "verb", REL_OP = ">", RIGHT_ID = "subj", RIGHT_ATTRS = { DEP = { IN = ["nsubj", "csubj"] }, TAG = { NOT_IN = ["PRP", "NNP", "NNPS"] } } },
-    { LEFT_ID = "verb", REL_OP = ">", RIGHT_ID = "obj", RIGHT_ATTRS = { DEP = "dobj", LEMMA = { IN = ["decision", "weight", "meaning", "reasoning", "reason", "risk", "responsibility", "intent", "intention", "message", "signal", "story", "argument", "implication", "context", "burden", "authority", "information", "knowledge", "judgment", "judgement", "assumption", "rationale", "logic", "narrative", "insight", "nuance", "tension", "cost", "consequence", "significance", "connotation", "baggage", "expectation", "obligation", "promise", "conviction", "tone", "sentiment", "emotion", "feeling", "idea", "lesson", "wisdom", "truth", "history", "memory", "identity", "spirit", "hope", "urgency"] } } },
+    { LEFT_ID = "verb", REL_OP = ">", RIGHT_ID = "obj", WORDNET = "duty", RIGHT_ATTRS = { DEP = "dobj", LEMMA = { IN = ["decision", "weight", "meaning", "reasoning", "reason", "risk", "responsibility", "intent", "intention", "message", "signal", "story", "argument", "implication", "context", "burden", "authority", "information", "knowledge", "judgment", "judgement", "assumption", "rationale", "logic", "narrative", "insight", "nuance", "tension", "cost", "consequence", "significance", "connotation", "baggage", "expectation", "obligation", "promise", "conviction", "tone", "sentiment", "emotion", "feeling", "idea", "lesson", "wisdom", "truth", "history", "memory", "identity", "spirit", "hope", "urgency"] } } },
   ],
   [
     { RIGHT_ID = "verb", RIGHT_ATTRS = { LEMMA = "carry", POS = "VERB" } },
@@ -450,6 +467,7 @@ dependency = [
 ]
 unless = "\\bcarr(y|ies|ied|ying) (the |a |an )?(signal|message)s? (to|from|over|across|through|between|on|into|out of|back)\\b|\\bcarr(y|ies|ied|ying) (a |the )?(risk|cost) of (\\d|[a-z]+ (percent|per cent|euros?|dollars?|ms|seconds?|minutes?))"
 example = [
+  "The title carries a duty.",
   "Two dropdowns carry the decision.",
   "The field carries the reasoning.",
   "This carries real risk.",
@@ -469,6 +487,7 @@ example = [
   "The PR carries two unrelated refactors.",
 ]
 acceptable = [
+  "The truck carries the weight of the crane.",
   "The config now contains the line.",
   "The team carried out the decision.",
   "The new release carries over the old settings.",
@@ -538,6 +557,7 @@ example = [
   "The retry loop is what makes it slow.",
 ]
 acceptable = [
+  "The cathedral is where the choir rehearses.",
   "Most lean-file advice traces back to the 2025 result.",
   "The instructions file decides whether future agents succeed in your codebase.",
   "We cached the results and got the latency down.",
@@ -852,6 +872,8 @@ example = [
   "The stickiness of the magma decides its shape.",
 ]
 acceptable = [
+  "The team decides which release to ship.",
+  "The engineer decided to build a bridge.",
   "We decide whether to retry.",
   "The remaining simplifications can wait for a later release.",
   "Full details must wait for the next RFC.",
@@ -1034,8 +1056,10 @@ example = [
   "His personal website identifies him as a retired Indian Administrative Service officer.",
   "His institutional record also lists him as a member of the planning board.",
   "The official biography states that he served as president of the committee.",
+  "The user guide states that the port must be closed.",
 ]
 acceptable = [
+  "The physician identified the patient as a local resident.",
   "He is a retired Indian Administrative Service officer.",
   "He served as president of the regional committee during 1996.",
 ]
@@ -1076,6 +1100,7 @@ example = [
   "The confederacy is described in scholarship as a shifting coalition.",
 ]
 acceptable = [
+  "The measurements suggest a temperature of 20 degrees.",
   "Adeyemi (2004) treats the confederacy as a fluid political formation.",
   "The album runs for 74 minutes.",
   "The truths described in this memo result from extensive study.",

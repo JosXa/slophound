@@ -8,6 +8,8 @@ recursive-include skills *.md
 recursive-include hound *.py
 include hound/example_catalog.json
 include hound/dataset_catalog.json
+include hound/wordnet.json.gz
+include hound/WORDNET-LICENSE
 include tests/test_dataset_catalog.py
 recursive-include rules *.py *.toml
 recursive-include tests/corpus *.py *.md *.json

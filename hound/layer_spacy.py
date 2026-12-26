@@ -16,6 +16,7 @@ import subprocess
 import sys
 import warnings
 
+from . import wordnet
 from .masking import Document
 from .model import SEVERITIES, Finding, Rule
 from .references import opening_reference_candidate
@@ -142,7 +143,9 @@ def run(doc: Document, rules: list[Rule], nlp) -> list[Finding]:
                     for t in isolated
                 ):
                     continue
-            findings.append(Finding(rule, start, end, marks=marks))
+            resolved = wordnet.resolve(rule, tokens)
+            if resolved is not None:
+                findings.append(Finding(resolved, start, end, marks=marks))
     return _shadow_weaker(_merge_overlaps(findings))
 
 

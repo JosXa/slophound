@@ -260,17 +260,39 @@ class AutomaticTermChecks(IsolatedConfig):
         self.transport(handle)
         return requests
 
-    def test_clause_and_agency_get_independent_answers(self) -> None:
+    def test_wordnet_resolves_agency_while_jev_reviews_the_clause(self) -> None:
         text = "Volcanoes build land faster than any other process, and the stickiness of the magma decides its shape."
         doc = build_document("draft.md", text)
         save_jev_key(KEY)
-        requests = self.responses(lambda key: 0.95 if key == "finding_0" else 0.05)
+        requests = self.responses(0.95)
         rules = [r for r in self.engine.rules if r.id in {"verb.and-splice", "verb.inanimate-agency"}]
         findings = Engine(rules).lint(doc)
         self.assertEqual(["verb.inanimate-agency"] * 2, [f.rule.id for f in findings])
         self.assertEqual(["Volcanoes build land", "stickiness of the magma decides its shape"],
                          [text[f.start:f.end] for f in findings])
-        self.assertEqual(3, len(requests[0]["questions"]))
+        self.assertEqual(1, sum(len(request["questions"]) for request in requests))
+
+    def test_uncertain_subject_still_gets_review_in_the_same_document(self) -> None:
+        text = "Tides decide where waves do their work. The bank decides whether to approve the loan."
+        doc = build_document("draft.md", text)
+        engine = Engine([r for r in self.engine.rules if r.id == "verb.inanimate-agency"])
+        self.assertEqual(1, len(engine.lint(doc)))
+        save_jev_key(KEY)
+        requests = self.responses(0.05)
+        self.assertEqual(2, len(engine.lint(doc)))
+        self.assertEqual(["bank"], [item["tokens"][0] for item in requests[0]["state"]["items"]])
+        self.responses(0.95)
+        self.assertEqual(1, len(engine.lint(doc)))
+
+    def test_biography_and_ambiguous_guide(self) -> None:
+        text = ("The official biography states that he served as president of the committee. "
+                "The guide states that the port must be closed.")
+        doc = build_document("draft.md", text)
+        engine = Engine([r for r in self.engine.rules if r.id == "verb.source-as-subject"])
+        save_jev_key(KEY)
+        requests = self.responses(0.95)
+        self.assertEqual(["biography"], [text[f.start:f.end].split()[0] for f in engine.lint(doc)])
+        self.assertEqual(["guide"], [item["tokens"][0] for item in requests[0]["state"]["items"]])
 
     def test_results_and_agency_with_and_without_review(self) -> None:
         text = ("The coast is the most energetic boundary on Earth, and it is redrawn with every tide.\n\n"
@@ -281,14 +303,14 @@ class AutomaticTermChecks(IsolatedConfig):
         expected = ["verb.and-splice", "verb.implicit-condition", "verb.inanimate-agency",
                     "verb.imperative-and-consequence"]
         engine = Engine([r for r in self.engine.rules if r.id in expected])
-        self.assertEqual(expected[-1:], [f.rule.id for f in engine.lint(doc)])
+        self.assertEqual(expected[-2:], [f.rule.id for f in engine.lint(doc)])
         save_jev_key(KEY)
         self.responses(0.05)
         self.assertEqual(expected, [f.rule.id for f in engine.lint(doc)])
         self.responses(0.95)
-        self.assertEqual(expected[-1:], [f.rule.id for f in engine.lint(doc)])
+        self.assertEqual(expected[-2:], [f.rule.id for f in engine.lint(doc)])
         self.transport(lambda _: httpx2.Response(401, json={"error": KEY}))
-        self.assertEqual(expected[-1:], [f.rule.id for f in engine.lint(doc)])
+        self.assertEqual(expected[-2:], [f.rule.id for f in engine.lint(doc)])
 
     def test_configured_key_automatically_vetoes_an_established_term(self) -> None:
         doc = build_document("draft.md", "Check the database connection pool.\n")

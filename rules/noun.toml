@@ -171,6 +171,7 @@ example = [
   "Read the deployment pipeline configuration first.",
 ]
 acceptable = [
+  "We replaced the fuel injection system.",
   "Set the timeout value for each request.",
   "Check the connection pool.",
   "The pull request description was empty.",
