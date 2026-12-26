@@ -655,3 +655,60 @@ acceptable = [
   "One more thing, the deploy is scheduled for Friday.",
   "Less code, more tests.",
 ]
+
+# "Material plus movement type gives the name: debris flow, rockfall, earth
+# slide." contains two habits, and each has its own rule. word-equation covers
+# the first half. Zero hits in 2.6M words of PEPs, Rust RFCs, and git 2.30 docs.
+# Articles stay out, because "a kernel plus 16 samples" can be a real sum.
+[[rule]]
+id = "template.word-equation"
+severity = "bite"
+pattern = '(?!(?:the|a|an|this|that|these|those|its|their|our|your|my|his|her|each|every|one|two|three|four|five|six|seven|eight|nine|ten)\b)[a-z][\w\x27-]*(?:\s+[a-z][\w\x27-]*){0,2}\s+plus\s+(?!(?:the|a|an)\b)[a-z][\w\x27-]*(?:\s+[a-z][\w\x27-]*){0,3}?\s+(?:gives?|makes?|equals?|means?|yields?|becomes?|creates?|produces?)\b[^.!?:;\n]{0,80}'
+sentence_start = true
+unless = '\b(price|fees?|tax|vat|costs?|shipping|interest|principal|salary|bonus|deposit|total|sum|offset|length|width|height|padding|margin|acid|oxygen|hydrogen|sodium|carbon)\b'
+message = "The sentence adds up bare nouns as if they were numbers (\"Material plus movement type gives the name\"). Write what happens with a real verb: \"Mass movements are named after the material and the way it moves.\""
+example = [
+  "Material plus movement type gives the name: debris flow, rockfall, earth slide.",
+  "Context plus intent equals a useful prompt.",
+  "Steep slopes plus heavy rain means landslides.",
+]
+acceptable = [
+  "Mass movements are named after the material and the way it moves, such as debris flow and rockfall.",
+  "Two plus two equals four.",
+  "Base price plus tax equals the invoice total.",
+  "Hydrogen plus oxygen gives water.",
+  "A depth-weighted kernel plus 16 entrance samples produces a smoother blur.",
+  "The service runs on Postgres plus Redis.",
+  "Heavy rain on steep slopes causes landslides.",
+]
+most_common_in = ["claude"]
+
+# The second half of the same sentence: a claim, a colon, and three or more
+# items with neither "and" nor "such as". People write such lists for names and
+# identifiers, so every item must consist of lowercase prose words. The claim
+# needs four words, which keeps field labels ("Languages: ...") out. Five hits
+# in 2.6M words of PEPs, Rust RFCs, and git 2.30 docs.
+[[rule]]
+id = "template.unjoined-colon-list"
+severity = "bite"
+pattern = '(?<![\w:])[\w#][\w\x27/#-]*(?:,?\s+[\w#][\w\x27/#-]*){3,30}:\s+(?-i:(?![^.!?:;]*\b(?:and|or|nor)\b)[a-z][\w\x27/-]*(?:\s+[a-z0-9][\w\x27/-]*){0,4}(?:,\s+(?!(?:then|but|so|yet|not|plus|etc|which|who|that|while|whereas|because|since|if|when|once|as|like|unlike|though|although|even|especially|including|for|in|at|by|with|without|after|before|despite|mostly|mainly|usually|often|now|about|roughly|however)\b)[a-z][\w\x27/-]*(?:\s+[a-z0-9][\w\x27/-]*){0,4}){2,})\.(?=\s|$)'
+message = "A claim ends in a colon and a list whose items are not joined (\"gives the name: debris flow, rockfall, earth slide.\"). The reader cannot tell whether the list is complete. Introduce examples with \"such as\", or join a complete list with \"and\" or \"or\"."
+example = [
+  "Material plus movement type gives the name: debris flow, rockfall, earth slide.",
+  "Look for supporting evidence: striations, till, hanging valleys, cirques.",
+  "A landscape is the same: unfinished, partly inherited, still under construction.",
+  "The file is where you encode that structure: what fans out, what verifies, what synthesizes.",
+  "Spend your judgment on the parts a linter cannot see: voice, rhythm, specificity.",
+]
+acceptable = [
+  "Mass movements are named after the material and the way it moves, such as debris flow and rockfall.",
+  "Look for supporting evidence such as striations, till, or hanging valleys.",
+  "Choose the clock by asking what event you want to date: death, burial, exposure or cooling.",
+  "The evaluation has three limitations: a short window, no baseline, and possible overfitting.",
+  "Languages: english, french, german.",
+  "The project works on these operating systems: Linux, Darwin, Windows.",
+  "The module exports three functions: `open`, `read`, `close`.",
+  "The reason is simple: the cache, once warm, stays warm.",
+  "Use the same method: draw a cross-section, then explain each part.",
+]
+most_common_in = ["claude"]
