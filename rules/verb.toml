@@ -616,26 +616,10 @@ acceptable = [
   "The DOM also gets slower, the more nodes are in it.",
 ]
 
-# Syndetic parataxis with ", and": two independent clauses, each with its own
-# subject, joined by the additive conjunction. "And" asserts only that both
-# clauses are true, so a cause, consequence, precondition, or contrast between
-# them stays implicit. Claude writes this shape in most sentences of a plan or
-# PR description ("Reviewer's database gets no sessions table, and the owner
-# lookup is removed or changed"). Human prose uses it as often for parallel
-# facts ("It is cold, and it is raining"), so the parse alone measures register
-# and Jev must confirm each finding. match_unless drops an explicit connective
-# after the "and" ("and then", "and so", "and if") and spans that cross a
-# semicolon, where the "and" belongs to an earlier clause (Twain's "may wander
-# around, and arrive nowhere; but the comic stories must be brief").
-# Calibration (jev-1.13.0): parallel facts and clause triads in the repo docs
-# and Claude plan sentences scored 0.76 to 0.87; hidden consequences, orders
-# and contrasts scored 0.14 to 0.64. The human corpus scored 0.20 to 0.51, and
-# those clauses hide a consequence too ("the bottom bolt is behind the hose,
-# and you cannot get a normal socket on it").
 [[rule]]
 id = "verb.and-splice"
 severity = "bark"
-message = "\", and\" joins two complete clauses but does not say how they relate (\"Reviewer's database gets no sessions table, and the owner lookup is removed\"). Name the relation with a plain word: \"so\" for a consequence, \"because\" for a reason, \"once\" or \"after\" for an order, \"if\" for a condition, \"but\" or \"while\" for a contrast. Keep the register of the text: do not swap in \"consequently\", \"hence\", \"moreover\", or a trailing \"-ing\" phrase. For example, write \"Reviewer's database gets no sessions table, so the owner lookup has to go or read Reviewer's own tables.\" If the clauses are separate steps or decisions, write two sentences or a list."
+message = 'State a result with "so" or a condition with "if". If the second clause repeats the subject, share it: "The worker restarts and drains the queue." For a share of an earlier amount, give the share next to the total. Give separate steps their own sentences.'
 most_common_in = ["claude"]
 dependency = [
   [
@@ -643,18 +627,65 @@ dependency = [
     { LEFT_ID = "first", REL_OP = ">", RIGHT_ID = "subj1", RIGHT_ATTRS = { DEP = { IN = ["nsubj", "nsubjpass", "expl"] } } },
     { LEFT_ID = "first", REL_OP = ">", RIGHT_ID = "comma", RIGHT_ATTRS = { DEP = "punct", ORTH = "," } },
     { LEFT_ID = "comma", REL_OP = "$+", RIGHT_ID = "and", RIGHT_ATTRS = { DEP = "cc", LOWER = "and" } },
+    { LEFT_ID = "and", REL_OP = "$++", RIGHT_ID = "second", RIGHT_ATTRS = { DEP = "conj", POS = { IN = ["VERB", "AUX", "NOUN"] } } },
+    { LEFT_ID = "second", REL_OP = ">", RIGHT_ID = "subj2", RIGHT_ATTRS = { DEP = { IN = ["nsubj", "nsubjpass", "expl", "csubj"] } } },
+  ],
+  [
+    { RIGHT_ID = "first", RIGHT_ATTRS = { DEP = "nsubj", TAG = "NNS" } },
+    { LEFT_ID = "first", REL_OP = ">", RIGHT_ID = "comma", RIGHT_ATTRS = { ORTH = "," } },
+    { LEFT_ID = "comma", REL_OP = "$+", RIGHT_ID = "and", RIGHT_ATTRS = { DEP = "cc", LOWER = "and" } },
+    { LEFT_ID = "first", REL_OP = "$++", RIGHT_ID = "second", RIGHT_ATTRS = { DEP = "nsubj" } },
+    { LEFT_ID = "second", REL_OP = "<", RIGHT_ID = "verb", RIGHT_ATTRS = { POS = { IN = ["VERB", "AUX"] } } },
+  ],
+  [
+    { RIGHT_ID = "first", RIGHT_ATTRS = { POS = "VERB" } },
+    { LEFT_ID = "first", REL_OP = ">", RIGHT_ID = "action", RIGHT_ATTRS = { DEP = "csubj" } },
+    { LEFT_ID = "first", REL_OP = ">", RIGHT_ID = "comma", RIGHT_ATTRS = { ORTH = "," } },
+    { LEFT_ID = "comma", REL_OP = "$+", RIGHT_ID = "and", RIGHT_ATTRS = { DEP = "cc", LOWER = "and" } },
     { LEFT_ID = "and", REL_OP = "$++", RIGHT_ID = "second", RIGHT_ATTRS = { DEP = "conj", POS = { IN = ["VERB", "AUX"] } } },
-    { LEFT_ID = "second", REL_OP = ">", RIGHT_ID = "subj2", RIGHT_ATTRS = { DEP = { IN = ["nsubj", "nsubjpass", "expl"] } } },
+    { LEFT_ID = "second", REL_OP = ">", RIGHT_ID = "subject", RIGHT_ATTRS = { DEP = { IN = ["nsubj", "nsubjpass"] }, LOWER = { IN = ["it", "they"] } } },
+  ],
+  [
+    { RIGHT_ID = "first", RIGHT_ATTRS = { POS = "NOUN", DEP = "ROOT" } },
+    { LEFT_ID = "first", REL_OP = ">", RIGHT_ID = "comma", RIGHT_ATTRS = { ORTH = "," } },
+    { LEFT_ID = "comma", REL_OP = "$+", RIGHT_ID = "and", RIGHT_ATTRS = { DEP = "cc", LOWER = "and" } },
+    { LEFT_ID = "and", REL_OP = "$++", RIGHT_ID = "second", RIGHT_ATTRS = { DEP = "conj", POS = { IN = ["VERB", "AUX"] } } },
+    { LEFT_ID = "second", REL_OP = ">", RIGHT_ID = "subject", RIGHT_ATTRS = { DEP = { IN = ["nsubj", "nsubjpass"] }, LOWER = { IN = ["it", "they"] } } },
   ],
 ]
-match_unless = '\band,?\s+(then|so|thus|therefore|hence|yet|if|when|whenever|once|unless|after|before|while|because|since|as soon as)\b|;'
+anchor_without = ["mark:if", "mark:unless", "mark:once", "advmod:when"]
+unless = '\?\s*$'
+match_unless = '\band,?\s+(?:then|so|thus|therefore|hence|yet|if|when|whenever|once|unless|after|before|while|because|since|as soon as)\b|;|\b(\w+),\s+and\s+(?:the|these|those)\s+\1\b|\b(must|should|shall)\s+be\b[^,]*,\s+and\s+the\s+(?:[\w-]+\s+){1,4}\2\s+be\b'
 example = [
   "For the split, Reviewer's database gets no sessions table, and the owner lookup in the realtime module is removed or changed to read Reviewer's own tables.",
   "The config now carries the line, and `AGENTS.md` is regenerated.",
   "The cache is warmed on first read, and the p95 drops by half.",
   "The migration runs before deploy, and the old column is dropped a week later.",
+  "India moves north toward Asia at roughly 4 to 5 cm a year, and the Himalaya takes up about 2 cm of that.",
+  "Rivers such as the Arun and the Alaknanda are older than parts of the range they cross, and they have kept cutting down as the rock rose around them.",
+  "The coast is the most energetic boundary on Earth, and it is redrawn with every tide.",
+  "The thick main glacier cut deeper than its small tributaries, so their valleys were left hanging, and streams now fall from them as waterfalls.",
+  "Removing mass lightens the crust, and it floats higher (isostatic rebound).",
+  "The balance tips toward power, and the river cuts down.",
+  "Thaw damages roads, pipelines and buildings, and it lets microbes turn old frozen plant matter into CO₂ and methane.",
+  "Meltwater refreezes in cracks, and moving ice pulls blocks away.",
 ]
 acceptable = [
+  "Honey spreads into a thin sheet, toothpaste keeps a rounded heap, and putty just sits there.",
+  "Surface streams disappear, hollows replace valleys, and water travels through passages to springs.",
+  "The river became braided for a time, the starved beach at its mouth grew outward, and salmon returned to upstream reaches.",
+  "I read the log, I found the issue, and I fixed it.",
+  "If a name is missing, and it has a default, the default is used.",
+  "Asking it to self-correct from a prose checklist spends reasoning budget on a task that is mostly pattern matching, and the result depends on how attentive the model happens to be that turn.",
+  "The returned model must be `jev-1.13.0`, and the typed answer must be valid and consistent with its choice probabilities.",
+  "Rock layers that have been bent, broken or tilted leave a pattern, and erosion develops it like a photograph.",
+  "The publisher sends a report, and the librarian files it.",
+  "The loose blanket that weathering leaves on top of solid rock is called regolith, and its upper, living part is soil.",
+  "What is it made of, and how strongly does that resist?",
+  "What happened here before, and what has been inherited from it?",
+  "They store, pass on and resist change, and sometimes they snap.",
+  "They form networks, and these networks follow surprisingly simple rules.",
+  "They form networks, and those networks follow surprisingly simple rules.",
   "For the split, Reviewer's database gets no sessions table, so the owner lookup in the realtime module has to go or read Reviewer's own tables.",
   "The cache is warmed on first read, and then the p95 drops by half.",
   "Drop the cache and restart the server.",
@@ -665,21 +696,41 @@ acceptable = [
 ]
 
 [rule.jev_veto]
-instructions = "`matched_text` joins two complete clauses with \", and\". Is \"and\" the right connective here, because the clauses are parallel facts with no further relation between them?"
-threshold = 0.7
+instructions = "Read the full sentence around the marked \", and\". Can both clauses stand as side-by-side observations with independent subjects? Look for a consequence or a second clause that picks up the first subject or amount."
+threshold = 0.55
 required = true
-criteria.true = "Keep \"and\". The two clauses state parallel facts or events of equal weight, and neither is the cause, consequence, condition, precondition, or contrast of the other (\"It is cold, and it is raining\"; \"October was 14.9 million, and November was 14.8 million\"; \"She opened the door, and the dog ran out\" in a narrative)."
-criteria.false = "\"And\" hides a relation. The second clause follows from the first, explains it, depends on it, happens because of it or only after it, or contrasts with it, so \"so\", \"because\", \"once\", \"if\", \"but\", or \"while\" would state the relation. Or the clauses are separate steps, decisions, or requirements that a reader would follow better as two sentences or list items (\"Reviewer's database gets no sessions table, and the owner lookup is removed or changed to read Reviewer's own tables\")."
+criteria.true = "Keep parallel facts, contrasts, descriptions, two effects of a common cause, paired questions and lists. A new subject can act on the earlier object (\"a pattern, and erosion develops it\"). A repeated pronoun with a qualifier (\"and sometimes they\") or an explicit link (\"and these records\", \"and those records\") is fine."
+criteria.false = "Flag a cause or precondition followed by its result: \"so\", \"if\" or \"once\" would state the link. Include physical effects (\"The air cools, and water vapor condenses\"). Also flag a restart: \", and it/they\" resumes a noun introduced as subject, \", and the [same noun]\" repeats the preceding noun, or \"of that\" refers to an earlier amount. Flag two separate procedural steps or decisions glued together."
 
-# An imperative joined by "and" to a clause with its own subject: "drop own-team
-# claps and their vote moves elsewhere". The "and" stands for "if you do this,
-# then", so the sentence is a condition the reader has to rebuild. Two plain
-# imperatives ("Drop the cache and restart the server") give the second verb no
-# subject and never match. Across about 5,800 sentences of RFCs, PEPs, the git
-# and Linux patch guides, and project READMEs the shape appeared twice, both
-# parser errors. anchor_without drops a first verb with its own subject ("You
-# should drop the claps and ..."); match_unless drops "and if/when ..." where the
-# second clause is a condition of its own.
+[[rule]]
+id = "verb.repeated-object"
+severity = "bark"
+message = 'The second clause starts by repeating the object of the first. Refer to it directly: "They form networks. These networks follow surprisingly simple rules."'
+dependency = [
+  { RIGHT_ID = "first", RIGHT_ATTRS = { POS = "VERB" } },
+  { LEFT_ID = "first", REL_OP = ">", RIGHT_ID = "object", RIGHT_ATTRS = { DEP = { IN = ["dobj", "nsubj"] }, POS = "NOUN" } },
+  { LEFT_ID = "object", REL_OP = ".", RIGHT_ID = "comma", RIGHT_ATTRS = { ORTH = "," } },
+  { LEFT_ID = "comma", REL_OP = ".", RIGHT_ID = "and", RIGHT_ATTRS = { DEP = "cc", LOWER = "and" } },
+  { LEFT_ID = "and", REL_OP = ".", RIGHT_ID = "article", RIGHT_ATTRS = { LOWER = "the" } },
+  { LEFT_ID = "article", REL_OP = ".", RIGHT_ID = "subject", RIGHT_ATTRS = { DEP = { IN = ["nsubj", "nsubjpass"] }, POS = "NOUN" } },
+]
+unless = '\?\s*$'
+match_unless = '^(?![\s\S]*\b(\w+),\s+and\s+the\s+\1\b)'
+example = [
+  "They form networks, and the networks follow surprisingly simple rules.",
+  "The service opens a port, and the port stays open.",
+  "The cache stores values, and the values expire after ten minutes.",
+]
+acceptable = [
+  "They form networks, and these networks follow surprisingly simple rules.",
+  "They form networks, and those networks follow surprisingly simple rules.",
+  "They form networks. These networks follow surprisingly simple rules.",
+  "The service opens a port, and the client sends a packet.",
+  "The service returns a client, and the client library handles timeouts.",
+  "The service checks the port, the port number, and the port configuration.",
+  "They form networks and the networks follow surprisingly simple rules.",
+]
+
 [[rule]]
 id = "verb.imperative-and-consequence"
 severity = "bark"
@@ -687,22 +738,36 @@ message = "An instruction joined by \"and\" to its result (\"drop own-team claps
 most_common_in = ["gpt", "claude"]
 dependency = [
   [
-    { RIGHT_ID = "action", RIGHT_ATTRS = { TAG = "VB", DEP = { IN = ["ROOT", "conj"] } } },
+    { RIGHT_ID = "action", RIGHT_ATTRS = { TAG = "VB", DEP = "ROOT" } },
+    { LEFT_ID = "action", REL_OP = ">", RIGHT_ID = "and", RIGHT_ATTRS = { DEP = "cc", LOWER = "and" } },
+    { LEFT_ID = "and", REL_OP = "$++", RIGHT_ID = "result", RIGHT_ATTRS = { DEP = "conj", POS = { IN = ["VERB", "AUX"] } } },
+    { LEFT_ID = "result", REL_OP = ">", RIGHT_ID = "subj", RIGHT_ATTRS = { DEP = { IN = ["nsubj", "nsubjpass", "expl"] }, TAG = { NOT_IN = ["WDT", "WP"] }, LOWER = { NOT_IN = ["i", "we"] } } },
+  ],
+  [
+    { RIGHT_ID = "action", RIGHT_ATTRS = { TAG = "VB", DEP = "conj" } },
+    { LEFT_ID = "action", REL_OP = ";", RIGHT_ID = "boundary", RIGHT_ATTRS = { ORTH = { IN = [";", ":"] } } },
     { LEFT_ID = "action", REL_OP = ">", RIGHT_ID = "and", RIGHT_ATTRS = { DEP = "cc", LOWER = "and" } },
     { LEFT_ID = "and", REL_OP = "$++", RIGHT_ID = "result", RIGHT_ATTRS = { DEP = "conj", POS = { IN = ["VERB", "AUX"] } } },
     { LEFT_ID = "result", REL_OP = ">", RIGHT_ID = "subj", RIGHT_ATTRS = { DEP = { IN = ["nsubj", "nsubjpass", "expl"] }, TAG = { NOT_IN = ["WDT", "WP"] }, LOWER = { NOT_IN = ["i", "we"] } } },
   ],
 ]
-anchor_without = ["nsubj", "nsubjpass", "expl"]
-match_unless = '\band,? (if|when|whenever|once|unless|after|before|while|as soon as)\b'
+anchor_without = ["nsubj", "nsubjpass", "expl", "csubj", "aux", "auxpass"]
+unless = '\?\s*$'
+match_unless = '\band,?\s+(if|when|whenever|once|unless|after|before|while|as soon as|what|how|where|why|which|who|whether)\b'
 example = [
   "One person had their own project as their favourite; drop own-team claps and their vote moves elsewhere.",
+  "Split a cube and its volume stays the same, but its surface doubles with each cut.",
   "Remove the flag and the build fails on Windows.",
   "Delve into the traces and it's obvious.",
   "Skip the warmup and the first request fails.",
 ]
 acceptable = [
+  "They store, pass on and resist change, and sometimes they snap.",
+  "Surface streams disappear, hollows replace valleys, and water travels through passages to springs.",
+  "The river became braided for a time, the starved beach at its mouth grew outward, and salmon returned to upstream reaches.",
   "If own-team claps do not count, their vote moves to another project.",
+  "Say what geomorphology studies, and what it leaves to its neighbours",
+  "Explain how the input arrives, and how the server processes it.",
   "Drop the cache and restart the server.",
   "Check the catalog, and if it is missing, add it with the sentence you just wrote.",
   "If you hit a parsing bug, open an issue and I will usually get to it within a week.",
@@ -710,6 +775,98 @@ acceptable = [
   "You should drop the claps and the vote moves elsewhere.",
   "When designing such a class, take care to make explicit decisions about which attributes are public, which are part of the subclass API, and which are truly only to be used by your base class.",
 ]
+
+[[rule]]
+id = "verb.implicit-condition"
+severity = "bark"
+message = 'An instruction leads straight to a result ("Blow across a tray of rice and the grains scatter"). Write the condition: "If you blow across a tray of rice, the grains scatter."'
+dependency = [
+  [
+    { RIGHT_ID = "action", RIGHT_ATTRS = { TAG = "VB", IS_SENT_START = true, DEP = { IN = ["ROOT", "csubj"] } } },
+    { LEFT_ID = "action", REL_OP = ">>", RIGHT_ID = "and", RIGHT_ATTRS = { DEP = "cc", LOWER = "and" } },
+    { LEFT_ID = "and", REL_OP = "$++", RIGHT_ID = "result", RIGHT_ATTRS = { DEP = "conj", POS = { IN = ["NOUN", "ADV"] } } },
+    { LEFT_ID = "result", REL_OP = ">", RIGHT_ID = "modifier", RIGHT_ATTRS = { DEP = { IN = ["compound", "amod", "advmod"] } } },
+  ],
+  [
+    { RIGHT_ID = "action", RIGHT_ATTRS = { TAG = "VB" } },
+    { LEFT_ID = "action", REL_OP = ";", RIGHT_ID = "colon", RIGHT_ATTRS = { ORTH = ":" } },
+    { LEFT_ID = "action", REL_OP = ".*", RIGHT_ID = "and", RIGHT_ATTRS = { DEP = "cc", LOWER = "and" } },
+    { LEFT_ID = "and", REL_OP = "$++", RIGHT_ID = "result", RIGHT_ATTRS = { DEP = "conj", POS = "NOUN" } },
+    { LEFT_ID = "result", REL_OP = ">", RIGHT_ID = "modifier", RIGHT_ATTRS = { DEP = "compound" } },
+  ],
+]
+anchor_without = ["nsubj", "nsubjpass", "expl", "aux", "auxpass"]
+unless = '\?\s*$'
+match_unless = '\band,?\s+(?:then|if|when|whenever|once|unless|after|before|while|as soon as)\b|[()]'
+example = [
+  "Strip a hillside bare, and sediment surges.",
+  "Take weight off the top and the block bobs up.",
+  "Stand it almost on edge and only a thin wall of icing sticks up (hogback).",
+  "Blow across a tray of rice and the grains scatter.",
+  "Blow across packed flour and little happens, because it clings together.",
+  "Change any one quantity and the river tips until something else adjusts.",
+  "The power of 3 is important: double the stress and the ice deforms eight times faster.",
+  "Block the supply and somewhere else goes into debt.",
+]
+acceptable = [
+  "If you blow across a tray of rice, the grains scatter.",
+  "Drop the cache and restart the server.",
+  "Save the file and the logs.",
+  "They store, pass on and resist change, and sometimes they snap.",
+  "Surface streams disappear, hollows replace valleys, and water travels through passages to springs.",
+  "The river became braided for a time, the starved beach at its mouth grew outward, and salmon returned to upstream reaches.",
+]
+
+[rule.jev_veto]
+instructions = 'Is the marked "and" simply joining two items or two instructions? Read the full sentence. Check whether a word after "and" is actually a verb with a subject of its own.'
+threshold = 0.4
+required = true
+criteria.true = 'Keep objects of one command, lists, descriptions, two commands, coordinated modifiers and uncertain cases. For example, "Check the clock and the timer settings" asks for two checks.'
+criteria.false = 'A command followed by "and" introduces a clause with its own subject and finite verb describing the consequence. "If you do X, Y happens" means the same thing. A verb such as "stops" in "the engine stops" can look like a plural noun.'
+
+[[rule]]
+id = "verb.inanimate-agency"
+severity = "bark"
+message = 'A property or natural feature acts like a person ("viscosity decides the shape", "gravity is waiting"). State the physical relation: "The shape depends on magma viscosity." For "volcanoes build land", describe the process: "Lava cools into new rock."'
+dependency = [
+  [
+    { RIGHT_ID = "verb", RIGHT_ATTRS = { LEMMA = { IN = ["decide", "wait"] }, POS = "VERB" } },
+    { LEFT_ID = "verb", REL_OP = ">", RIGHT_ID = "subject", RIGHT_ATTRS = { DEP = "nsubj", POS = { IN = ["NOUN", "PROPN"] } } },
+    { LEFT_ID = "verb", REL_OP = ">", RIGHT_ID = "complement", RIGHT_ATTRS = { DEP = { IN = ["ccomp", "xcomp", "dobj", "prep", "aux"] } } },
+  ],
+  [
+    { RIGHT_ID = "verb", RIGHT_ATTRS = { LEMMA = "build", POS = "VERB" } },
+    { LEFT_ID = "verb", REL_OP = ">", RIGHT_ID = "subject", RIGHT_ATTRS = { DEP = "nsubj", POS = { IN = ["NOUN", "PROPN"] } } },
+    { LEFT_ID = "verb", REL_OP = ">", RIGHT_ID = "object", RIGHT_ATTRS = { DEP = "dobj", LEMMA = "land" } },
+  ],
+]
+match_unless = '\b(?:can|must)\s+wait\b'
+example = [
+  "Volcanoes build land faster than any other process, and the stickiness of the magma decides its shape.",
+  "Most of the land is slope, and on every slope gravity is waiting.",
+  "Humans are now a geomorphic agent, and landforms decide how safe our settlements are.",
+  "The size of the queue decides how long it takes.",
+  "Plate boundaries decide where relief is made.",
+  "Tides decide where waves do their work.",
+  "Volcanoes build land faster than any other process.",
+  "The stickiness of the magma decides its shape.",
+]
+acceptable = [
+  "We decide whether to retry.",
+  "The remaining simplifications can wait for a later release.",
+  "Full details must wait for the next RFC.",
+  "The shape depends on magma viscosity.",
+  "Lava cools into new rock.",
+  "Ice builds up in cracks.",
+  "Start with the shape you see, then use the clue to decide between the candidates.",
+]
+
+[rule.jev_veto]
+instructions = "Is the subject using the marked verb in a literal sense, as a person, institution or program performing an operation?"
+threshold = 0.20
+required = true
+criteria.true = "People and organizations can make choices, wait or build. Software can select an option, suspend execution or build an artifact. Allow ordinary technical usage when the mechanism actually performs the operation."
+criteria.false = "An inanimate property, parameter, measurement, natural feature or force is given human agency. It affects an outcome without making a choice, is described as waiting, or is presented as a builder of land."
 
 # A passive without a by-agent that leaves out a known actor: "every sentence
 # has to be checked against the diff", "the skill text was drafted with AI".

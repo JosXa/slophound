@@ -91,6 +91,10 @@ def run(doc: Document, rules: list[Rule], nlp) -> list[Finding]:
         for key, token_ids in matcher(parsed):
             rule = by_key[key]
             tokens = [parsed[i] for i in token_ids]
+            if rule.id in {"verb.and-splice", "verb.repeated-object"} and _continues_clause_list(tokens[0]):
+                continue
+            if rule.id == "verb.and-splice" and _new_subject_acts_on_object(tokens):
+                continue
             # token_ids follow the pattern's node order, so index 0 is the anchor
             # in every alternative pattern.
             if rule.anchor_without and any(
@@ -140,6 +144,36 @@ def run(doc: Document, rules: list[Rule], nlp) -> list[Finding]:
                     continue
             findings.append(Finding(rule, start, end, marks=marks))
     return _shadow_weaker(_merge_overlaps(findings))
+
+
+def _new_subject_acts_on_object(tokens) -> bool:
+    first = tokens[0]
+    if not any(child.dep_ == "dobj" for child in first.children):
+        return False
+    for verb in tokens:
+        if verb.dep_ != "conj" or verb.head != first:
+            continue
+        if not any(child.dep_ == "nsubj" and child.pos_ != "PRON" for child in verb.lefts):
+            continue
+        if any(child.dep_ == "dobj" and child.lower_ in {"it", "them"} for child in verb.rights):
+            return True
+    return False
+
+
+def _continues_clause_list(predicate) -> bool:
+    subjects = {"nsubj", "nsubjpass", "csubj", "expl"}
+    for subject in predicate.lefts:
+        if subject.dep_ not in subjects or subject.left_edge.i < 2:
+            continue
+        comma = subject.left_edge.nbor(-1)
+        if comma.text != ",":
+            continue
+        for clause in predicate.lefts:
+            if clause.dep_ not in {"ccomp", "parataxis", "conj"} or clause.right_edge.i != comma.i - 1:
+                continue
+            if any(child.dep_ in subjects for child in clause.children):
+                return True
+    return False
 
 
 def _token_span(doc: Document, start: int, length: int) -> tuple[int, int]:
