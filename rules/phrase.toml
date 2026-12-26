@@ -862,6 +862,37 @@ acceptable = [
 ]
 
 [[rule]]
+id = "phrase.grains-graduate"
+severity = "bite"
+pattern = '\bgrains?\s+graduate[sd]?\s+from\b'
+message = 'Describe how the grains move ("grains graduate from rolling"). Try "As the current speeds up, grains first roll along the bed, then hop over it. A faster current can keep them in suspension."'
+example = [
+  "As speed rises, grains graduate from rolling to hopping to floating.",
+  "The grain graduated from rolling to hopping.",
+]
+acceptable = [
+  "As the current speeds up, grains first roll along the bed, then hop over it. A faster current can keep them in suspension.",
+  "Students graduate from the geology program each spring.",
+  "The grains roll along the bed.",
+]
+most_common_in = ["claude"]
+
+[[rule]]
+id = "phrase.grains-see-sunlight"
+severity = "bite"
+pattern = '\bgrains?\s+(?:last\s+)?(?:saw|sees?)\s+sunlight\b'
+message = 'Grains cannot see ("sand grains last saw sunlight"). Describe exposure: "Luminescence dating estimates when sand grains were last exposed to sunlight."'
+example = [
+  "Luminescence finds when sand grains last saw sunlight, so it dates burial.",
+  "The grain sees sunlight again after erosion exposes it.",
+]
+acceptable = [
+  "Luminescence dating estimates when sand grains were last exposed to sunlight.",
+  "The miners last saw sunlight at dawn.",
+]
+most_common_in = ["claude"]
+
+[[rule]]
 id = "phrase.object-agency"
 severity = "bite"
 pattern = "\\b(pa(y|ys|id|ying) (its|their|his|her|my|our|your) (own )?rent|carr(y|ies|ied|ying) (its|their|his|her|my|our|your) (own )?weight|justif(y|ies|ied|ying) (its|their|his|her|my|our|your) existence|more than (earn(s|ed)?|pa(y|ys|id) for) (itself|themselves|himself|herself|myself|ourselves|yourself|its|their)|(does|do|did|doing) the (legwork|hard work|grunt work)|on (its|their|his|her|my|our|your) best behaviou?r|behav(e|es|ed|ing) (itself|themselves|himself|herself|myself|ourselves|yourself)|car(e|es|ed|ing) deeply|deliver(s|ed|ing)? on (its|their|the|that) promise|stak(e|es|ed|ing) (a|its|their) claim|claim(s|ed|ing)? the (top spot|crown|title)|h(ang|angs|ung|anging) in the balance|r(un|uns|an|unning) (its|their|his|her|my|our|your) course|hit(s|ting)? the ground running|f(all|alls|ell|alling) (short|flat|apart|victim|prey)|f(all|alls|ell|alling) (neatly|cleanly|right) out of|lend(s|ing)? (itself|themselves|himself|herself|myself|ourselves|yourself) to|lend(s|ing)? an air of|str(ike|ikes|uck|iking) gold|cast(s|ing)? (new |fresh )?light on|in a (whole )?new light|carr(y|ies|ied|ying) the (day|torch)|r(ide|ides|ode|iding) the wave|everything (rides|hinges|hangs) on|hinge(s|d)? on|put(s|ting)? (the|that|this) (question|debate|matter|issue) to (rest|bed)|(hold(s|ing)?|stand(s|ing)?|held|stood) up (under|to) scrutiny|w(ear|ears|ore|earing) many hats|ha(s|ve|d) (a lot|plenty) going for (it|them)|ha(s|ve|d) (its|their|his|her|my|our|your) (place|moment)|kn(ow|ows|ew|owing) (its|their|his|her|my|our|your) (place|limits)|does what it says on the tin|t(ake|akes|ook|aking) care of (itself|themselves|himself|herself|myself|ourselves|yourself|the rest)|spell(s|ed|ing)? (this|it|that|things|everything) out|walk(s|ed|ing)? (you|us|the reader) through|ma(ke|kes|de|king) (the|a (strong|good|compelling)) case (for|that)|(does|do|did|doing) a (good|great|nice|fine|decent) job (of|at)|carr(y|ies|ied|ying) (its|their) own \\w+|ha(s|ve|d) (a lot|plenty|much|little) to say (about|on))\\b"
