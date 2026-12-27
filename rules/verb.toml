@@ -845,6 +845,40 @@ criteria.true = 'Keep objects of one command, lists, descriptions, two commands,
 criteria.false = 'A command followed by "and" introduces a clause with its own subject and finite verb describing the consequence. "If you do X, Y happens" means the same thing. A verb such as "stops" in "the engine stops" can look like a plural noun.'
 
 [[rule]]
+id = "verb.attributed-intent"
+severity = "bark"
+message = 'Name the person who makes the decision ("a guess steers research") or describe the physical process ("the valley knows"). For example, "The team based its decision on a guess."'
+dependency = [
+  [
+    { RIGHT_ID = "verb", RIGHT_ATTRS = { LEMMA = { IN = ["want", "intend", "hope", "learn", "know", "think", "believe", "wish", "try", "refuse"] }, POS = "VERB" } },
+    { LEFT_ID = "verb", REL_OP = ">", RIGHT_ID = "subject", WORDNET = "nature", RIGHT_ATTRS = { DEP = "nsubj", POS = "NOUN", LEMMA = { IN = ["grain", "sediment", "rock", "magma", "lava", "erosion", "landform", "fact", "assumption", "document", "paragraph", "sentence", "argument", "plan"] } } },
+    { LEFT_ID = "verb", REL_OP = ">", RIGHT_ID = "clause", RIGHT_ATTRS = { DEP = { IN = ["xcomp", "ccomp"] } } },
+  ],
+  [
+    { RIGHT_ID = "verb", RIGHT_ATTRS = { LEMMA = "steer", POS = "VERB" } },
+    { LEFT_ID = "verb", REL_OP = ">", RIGHT_ID = "subject", RIGHT_ATTRS = { DEP = "nsubj", POS = "NOUN", LEMMA = { IN = ["fact", "assumption", "belief", "guess", "rumor", "rumour", "misconception", "claim", "myth"] } } },
+    { LEFT_ID = "verb", REL_OP = ">", RIGHT_ID = "object", RIGHT_ATTRS = { DEP = "dobj" } },
+  ],
+]
+example = [
+  "Above the knickpoint the valley does not yet “know” that the sea has fallen.",
+  "The sea wants to close the bay.",
+  "The grains learn to hop as the current speeds up.",
+  "The paragraph hopes to convince the reader.",
+  "A mistaken assumption steered our next decision.",
+  "Those guesses still steer research.",
+]
+acceptable = [
+  "Above the knickpoint the river has yet to cut down to the new sea level.",
+  "The geologists who surveyed the valley know that sea level has fallen.",
+  "The grains start to hop as the current speeds up.",
+  "The tide carries sand into the bay.",
+  "The team based its decision on a guess.",
+  "The people who know those facts steer our work.",
+  "Let's steer users away from the `description()` method.",
+]
+
+[[rule]]
 id = "verb.inanimate-agency"
 severity = "bark"
 message = 'A property or natural feature acts like a person ("viscosity decides the shape", "gravity is waiting"). State the physical relation: "The shape depends on magma viscosity." For "volcanoes build land", describe the process: "Lava cools into new rock."'

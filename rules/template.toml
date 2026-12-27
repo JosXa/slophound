@@ -187,6 +187,27 @@ acceptable = ["The team pays down technical debt every Friday.", "Reviewers appr
 most_common_in = ["claude"]
 
 [[rule]]
+id = "template.coined-compound"
+severity = "bite"
+headings = true
+pattern = '\b(?:(?:editorial|narrative|story|magazine|cinematic)[-‑](?:row|tile|card|panel)\s+(?:layouts?|designs?|views?|grids?)|(?:exact|current|latest)[-‑]head\s+(?:checks?|guards?|gates?|validation)|first[-‑](?:save|write|publish)\s+(?:terminal|final|initial)\s+(?:publication|commit|upload)\s+(?:fences?|barriers?|guards?))\b'
+message = 'Explain what the label means. For "editorial-row layouts", describe how the rows look. For "exact-head checks", say which revision must match.'
+example = [
+  "editorial-row layouts",
+  "The mockup uses a narrative-card grid.",
+  "Run the exact-head checks again.",
+  "Plain first-save terminal publication fence",
+]
+acceptable = [
+  "Each row has a headline on the left and a photo on the right.",
+  "Check that the branch still points to the revision we tested.",
+  "A two-row layout fits the labels.",
+  "Text in a first-column cell starts a new row.",
+  "The database uses two-phase commit.",
+  "The first save starts an upload. Wait for it to finish before cleanup.",
+]
+
+[[rule]]
 id = "template.compressed-compound"
 severity = "bark"
 pattern = "\\b[a-z]+-(shaped|aware|local|path|native|first|centric|adjacent|bound|scoped) (output|validation|path|boundary|ownership|approach|design|change|model|story|thinking|work|problem|solution|surface|layer)\\b"
@@ -263,6 +284,28 @@ acceptable = [
   "The change replaces the module.",
 ]
 most_common_in = ["claude"]
+
+[[rule]]
+id = "template.clipped-notice"
+severity = "bite"
+sentence_start = true
+pattern = '"?(?:(?:charter|season|contract|permit|licen[cs]e|subscription|mission|assignment|term|campaign|session|deadline)\s+(?:expired|ended|closed|terminated|revoked|cancel(?:l)?ed|completed|passed)\.\s+(?:(?:unfinished|remaining|pending|active|outstanding|unclaimed|queued|unused)\s+)?(?:works?|projects?|orders?|tasks?|requests?|rewards?|funds?|credits?|progress|builds?|jobs?)\s+(?:written\s+off|cancel(?:l)?ed|discarded|deleted|forfeited|lost|suspended|archived|removed|abandoned)|notice\s+of\s+(?:completion|expiry|expiration|termination)(?:,\s+[^.!?:\n]{1,30})?:\s+[^.!?\n]{1,100}\.\s+(?:filed|recorded|archived|logged))\.'
+message = 'The notice reads like a series of status labels ("Charter expired. Unfinished works written off."). Connect the events and say what happened: "When your charter expired, we cancelled the unfinished projects."'
+example = [
+  "Charter expired. Unfinished works written off.",
+  '“Charter expired. Unfinished works written off.”',
+  "Season ended.\nUnclaimed rewards forfeited.",
+  "Notice of completion, Ash: Mineral Mine level 4, Logistics Depot level 2. Filed.",
+]
+acceptable = [
+  "When your charter expired, we cancelled the unfinished projects.",
+  "Your charter expired. We cancelled the unfinished projects.",
+  "The season ended. Unclaimed rewards were forfeited.",
+  "Charter expired.\n\nUnfinished works written off.",
+  "Notice of completion: the clerk filed the report.",
+  "Inference is used. Unset by default.",
+  "Bottom Line: The tests pass.",
+]
 
 [[rule]]
 id = "template.fragment-chain"

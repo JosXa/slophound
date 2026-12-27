@@ -893,6 +893,24 @@ acceptable = [
 most_common_in = ["claude"]
 
 [[rule]]
+id = "phrase.facts-steer-work"
+severity = "bite"
+pattern = '\b(?:old|outdated|stale|false|mistaken|unverified)\s+(?:facts?|assumptions?|beliefs?|guess(?:es)?|rumou?rs?)\s+(?:keeps?|kept)\s+steering\s+(?:(?:our|your|their|the|new|future|later|current|next|subsequent)\s+){0,2}(?:work|projects?|decisions?|efforts?|development|research|planning|choices?)\b'
+message = 'Say who relies on the information and what they do because of it. For "an old fact keeps steering new work", try "The team still bases new decisions on outdated information."'
+example = [
+  "an old fact keeps steering new work",
+  "Over time, a guess the agent made once turns into a rule, and an old fact keeps steering new work long after it stopped being true.",
+  "Outdated assumptions kept steering our decisions.",
+]
+acceptable = [
+  "The team still bases new decisions on outdated information.",
+  "The engineers steer the project to completion.",
+  "The warning messages should steer people from the deprecated construct to the alternative construct.",
+  "She checks the facts before steering the discussion back to costs.",
+  "The people who know those facts steer our work.",
+]
+
+[[rule]]
 id = "phrase.object-agency"
 severity = "bite"
 pattern = "\\b(pa(y|ys|id|ying) (its|their|his|her|my|our|your) (own )?rent|carr(y|ies|ied|ying) (its|their|his|her|my|our|your) (own )?weight|justif(y|ies|ied|ying) (its|their|his|her|my|our|your) existence|more than (earn(s|ed)?|pa(y|ys|id) for) (itself|themselves|himself|herself|myself|ourselves|yourself|its|their)|(does|do|did|doing) the (legwork|hard work|grunt work)|on (its|their|his|her|my|our|your) best behaviou?r|behav(e|es|ed|ing) (itself|themselves|himself|herself|myself|ourselves|yourself)|car(e|es|ed|ing) deeply|deliver(s|ed|ing)? on (its|their|the|that) promise|stak(e|es|ed|ing) (a|its|their) claim|claim(s|ed|ing)? the (top spot|crown|title)|h(ang|angs|ung|anging) in the balance|r(un|uns|an|unning) (its|their|his|her|my|our|your) course|hit(s|ting)? the ground running|f(all|alls|ell|alling) (short|flat|apart|victim|prey)|f(all|alls|ell|alling) (neatly|cleanly|right) out of|lend(s|ing)? (itself|themselves|himself|herself|myself|ourselves|yourself) to|lend(s|ing)? an air of|str(ike|ikes|uck|iking) gold|cast(s|ing)? (new |fresh )?light on|in a (whole )?new light|carr(y|ies|ied|ying) the (day|torch)|r(ide|ides|ode|iding) the wave|everything (rides|hinges|hangs) on|hinge(s|d)? on|put(s|ting)? (the|that|this) (question|debate|matter|issue) to (rest|bed)|(hold(s|ing)?|stand(s|ing)?|held|stood) up (under|to) scrutiny|w(ear|ears|ore|earing) many hats|ha(s|ve|d) (a lot|plenty) going for (it|them)|ha(s|ve|d) (its|their|his|her|my|our|your) (place|moment)|kn(ow|ows|ew|owing) (its|their|his|her|my|our|your) (place|limits)|does what it says on the tin|t(ake|akes|ook|aking) care of (itself|themselves|himself|herself|myself|ourselves|yourself|the rest)|spell(s|ed|ing)? (this|it|that|things|everything) out|walk(s|ed|ing)? (you|us|the reader) through|ma(ke|kes|de|king) (the|a (strong|good|compelling)) case (for|that)|(does|do|did|doing) a (good|great|nice|fine|decent) job (of|at)|carr(y|ies|ied|ying) (its|their) own \\w+|ha(s|ve|d) (a lot|plenty|much|little) to say (about|on))\\b"
